@@ -28,21 +28,18 @@ public class Notifications extends Module {
     private static final Color BUFF_EXPIRED_COLOR = new Color(255, 165, 0);
 
     public Notifications() {
-        super("Notifications", "Toggle notification display on/off", Category.RENDER);
+        super("Notifications", "Displays toggle and event notifications", Category.RENDER);
     }
 
     @EventHandler
     private void onRender2D(Render2DEvent event) {
-        if (mc.player == null || mc.world == null) {
-            return;
-        }
+        if (mc.player == null || mc.world == null) return;
 
         List<Notification> notifications = NotificationManager.getInstance().getNotifications();
-        if (notifications.isEmpty()) {
-            return;
-        }
+        if (notifications.isEmpty()) return;
 
         updateNotifications(notifications);
+
         NanoVGRenderer.beginFrame();
         renderNotifications(event.getWidth(), event.getHeight(), notifications);
         NanoVGRenderer.endFrame();
@@ -51,17 +48,14 @@ public class Notifications extends Module {
     private void updateNotifications(List<Notification> notifications) {
         Iterator<Notification> iterator = notifications.iterator();
         while (iterator.hasNext()) {
-            Notification notification = iterator.next();
+            Notification n = iterator.next();
 
-            if (notification.isExpired() && !notification.isRemoving()) {
-                notification.setRemoving(true);
-            }
+            if (n.isExpired() && !n.isRemoving()) n.setRemoving(true);
 
-            float targetProgress = notification.isRemoving() ? 0f : 1f;
-            notification
-                    .setAnimationProgress(MathHelper.lerp(0.15f, notification.getAnimationProgress(), targetProgress));
+            float target = n.isRemoving() ? 0f : 1f;
+            n.setAnimationProgress(MathHelper.lerp(0.15f, n.getAnimationProgress(), target));
 
-            if (notification.isRemoving() && notification.getAnimationProgress() < 0.05f) {
+            if (n.isRemoving() && n.getAnimationProgress() < 0.05f) {
                 iterator.remove();
             }
         }
@@ -71,66 +65,66 @@ public class Notifications extends Module {
         float yOffset = 0;
 
         for (int i = notifications.size() - 1; i >= 0; i--) {
-            Notification notification = notifications.get(i);
+            Notification n = notifications.get(i);
 
-            float x = screenWidth - NOTIFICATION_WIDTH - MARGIN_RIGHT;
+            float progress = n.getAnimationProgress();
+            if (progress <= 0f) continue;
+
+            float x = screenWidth - NOTIFICATION_WIDTH - MARGIN_RIGHT + (1f - progress) * (NOTIFICATION_WIDTH + 20);
             float y = screenHeight - MARGIN_BOTTOM - NOTIFICATION_HEIGHT - yOffset;
 
-            float slideProgress = notification.getAnimationProgress();
-            float slideOffset = (1f - slideProgress) * (NOTIFICATION_WIDTH + 20);
-            x += slideOffset;
+            renderNotification(n, x, y, progress);
 
-            renderNotification(notification, x, y);
-
-            yOffset += (NOTIFICATION_HEIGHT + NOTIFICATION_SPACING) * slideProgress;
+            yOffset += (NOTIFICATION_HEIGHT + NOTIFICATION_SPACING) * progress;
         }
     }
 
-    private void renderNotification(Notification notification, float x, float y) {
-        float alpha = notification.getAnimationProgress();
+    private void renderNotification(Notification n, float x, float y, float alpha) {
+        NanoVGRenderer.save();
 
-        Color statusColor = switch (notification.getType()) {
+        Color statusColor = switch (n.getType()) {
             case MODULE_ENABLED -> ENABLED_COLOR;
             case MODULE_DISABLED -> DISABLED_COLOR;
             case BUFF_EXPIRED -> BUFF_EXPIRED_COLOR;
         };
 
-        Color bgColor = new Color(25, 25, 30, (int) (200 * alpha));
-        NanoVGRenderer.drawRoundedRect(x, y, NOTIFICATION_WIDTH, NOTIFICATION_HEIGHT, CORNER_RADIUS, bgColor);
+        Color bg = new Color(25, 25, 30, (int) (200 * alpha));
+        NanoVGRenderer.drawRoundedRect(x, y, NOTIFICATION_WIDTH, NOTIFICATION_HEIGHT, CORNER_RADIUS, bg);
 
-        float iconCenterX = x + 18;
-        float iconCenterY = y + NOTIFICATION_HEIGHT / 2f;
-        float iconRadius = ICON_SIZE / 2f;
+        float iconX = x + 18;
+        float iconY = y + NOTIFICATION_HEIGHT / 2f;
+        float radius = ICON_SIZE / 2f;
 
-        Color iconBgColor = new Color(35, 35, 40, (int) (255 * alpha));
-        NanoVGRenderer.drawCircle(iconCenterX, iconCenterY, iconRadius, iconBgColor);
+        Color iconInner = new Color(35, 35, 40, (int) (255 * alpha));
+        NanoVGRenderer.drawCircle(iconX, iconY, radius, iconInner);
 
-        Color iconOutlineColor = new Color(statusColor.getRed(), statusColor.getGreen(), statusColor.getBlue(),
+        Color outline = new Color(statusColor.getRed(), statusColor.getGreen(), statusColor.getBlue(),
                 (int) (255 * alpha));
-        NanoVGRenderer.drawCircle(iconCenterX, iconCenterY, iconRadius + 1, iconOutlineColor);
-        NanoVGRenderer.drawCircle(iconCenterX, iconCenterY, iconRadius - 1, iconBgColor);
+        NanoVGRenderer.drawCircle(iconX, iconY, radius + 1, outline);
+        NanoVGRenderer.drawCircle(iconX, iconY, radius - 1, iconInner);
 
         int fontId = NanoVGRenderer.getRegularFontId();
-        Color iconTextColor = new Color(255, 255, 255, (int) (255 * alpha));
-        float iconTextSize = 11f;
-        String iconSymbol = "i";
-        float iconTextWidth = NanoVGRenderer.getTextWidthWithFont(iconSymbol, iconTextSize, fontId);
-        NanoVGRenderer.drawTextWithFont(iconSymbol, iconCenterX - iconTextWidth / 2, iconCenterY - iconTextSize / 2 + 1,
-                iconTextSize, iconTextColor, fontId);
+        String symbol = "i";
+        float textSize = 11f;
+        Color textColor = new Color(255, 255, 255, (int) (255 * alpha));
+        float textWidth = NanoVGRenderer.getTextWidthWithFont(symbol, textSize, fontId);
+        NanoVGRenderer.drawTextWithFont(symbol, iconX - textWidth / 2f, iconY - textSize / 2f + 1,
+                textSize, textColor, fontId);
+
 
         float textX = x + 35;
-
         Color titleColor = new Color(255, 255, 255, (int) (255 * alpha));
-        NanoVGRenderer.drawTextWithFont(notification.getTitle(), textX, y + 8, 11f, titleColor, fontId);
+        NanoVGRenderer.drawTextWithFont(n.getTitle(), textX, y + 8, 11f, titleColor, fontId);
 
         Color messageColor = new Color(180, 180, 180, (int) (255 * alpha));
-        NanoVGRenderer.drawTextWithFont(notification.getMessage(), textX, y + 21, 9f, messageColor, fontId);
-
-        float progressWidth = NOTIFICATION_WIDTH * (1f - notification.getLifetimeProgress());
+        NanoVGRenderer.drawTextWithFont(n.getMessage(), textX, y + 21, 9f, messageColor, fontId);
+        float progressWidth = NOTIFICATION_WIDTH * (1f - n.getLifetimeProgress());
         if (progressWidth > 0) {
-            Color progressColor = new Color(statusColor.getRed(), statusColor.getGreen(), statusColor.getBlue(),
+            Color barColor = new Color(statusColor.getRed(), statusColor.getGreen(), statusColor.getBlue(),
                     (int) (100 * alpha));
-            NanoVGRenderer.drawRoundedRect(x, y + NOTIFICATION_HEIGHT - 3, progressWidth, 3, 1.5f, progressColor);
+            NanoVGRenderer.drawRoundedRect(x, y + NOTIFICATION_HEIGHT - 3, progressWidth, 3, 1.5f, barColor);
         }
+
+        NanoVGRenderer.restore();
     }
 }

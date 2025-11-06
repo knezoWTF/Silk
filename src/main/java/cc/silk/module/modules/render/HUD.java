@@ -8,14 +8,14 @@ import cc.silk.module.setting.*;
 import cc.silk.utils.render.nanovg.NanoVGRenderer;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.client.gui.screen.ChatScreen;
+import net.minecraft.util.math.MathHelper;
 
 import java.awt.*;
-import java.util.Comparator;
+import java.util.*;
 import java.util.List;
 
-public class ArrayList extends Module {
-    private final ModeSetting position = new ModeSetting("Position", "Top Right", "Top Left", "Top Right",
-            "Bottom Left", "Bottom Right");
+public class HUD extends Module {
+    private final ModeSetting position = new ModeSetting("Position", "Top Right", "Top Left", "Top Right", "Bottom Left", "Bottom Right");
     private final ModeSetting sortMode = new ModeSetting("Sort", "Length", "Length", "Alphabetical");
     private final ModeSetting font = new ModeSetting("Font", "Inter", "Inter", "JetBrains Mono", "Poppins", "Monaco");
     private final NumberSetting fontSize = new NumberSetting("Font Size", 8, 24, 14, 1);
@@ -23,8 +23,7 @@ public class ArrayList extends Module {
     private final NumberSetting spacing = new NumberSetting("Spacing", 0, 5, 2, 1);
     private final NumberSetting xOffset = new NumberSetting("X Offset", 0, 50, 5, 1);
     private final NumberSetting yOffset = new NumberSetting("Y Offset", 0, 50, 5, 1);
-    private final ModeSetting bgColorMode = new ModeSetting("BG Color", "Dark Gray", "Dark Gray", "Black",
-            "Matt Black");
+    private final ModeSetting bgColorMode = new ModeSetting("BG Color", "Dark Gray", "Dark Gray", "Black", "Matt Black");
     private final NumberSetting bgAlpha = new NumberSetting("BG Alpha", 0, 255, 150, 1);
     private final NumberSetting cornerRadius = new NumberSetting("Corner Radius", 0, 10, 3, 0.5);
     private final BooleanSetting showBackground = new BooleanSetting("Background", true);
@@ -41,10 +40,10 @@ public class ArrayList extends Module {
     private final NumberSetting gradientSpeed = new NumberSetting("Gradient Speed", 0.1, 5.0, 1.5, 0.1);
     private final NumberSetting gradientSpread = new NumberSetting("Gradient Spread", 0.1, 5.0, 0.6, 0.1);
 
-    private final java.util.Map<String, ModuleAnimation> moduleAnimations = new java.util.HashMap<>();
+    private final Map<String, ModuleAnimation> moduleAnimations = new HashMap<>();
 
-    public ArrayList() {
-        super("ArrayList", "Displays enabled modules", -1, Category.RENDER);
+    public HUD() {
+        super("HUD", "Displays enabled modules", -1, Category.RENDER);
         addSettings(position, sortMode, font, fontSize, padding, spacing, xOffset, yOffset,
                 showBackground, bgColorMode, bgAlpha, cornerRadius, showBar, barWidth,
                 showOutline, outlineWidth, showSuffix, animations, animationSpeed,
@@ -53,10 +52,8 @@ public class ArrayList extends Module {
 
     @EventHandler
     private void onRender2D(Render2DEvent event) {
-        if (mc.player == null || mc.world == null)
-            return;
-        if (mc.currentScreen != null && !(mc.currentScreen instanceof ChatScreen))
-            return;
+        if (mc.player == null || mc.world == null) return;
+        if (mc.currentScreen != null && !(mc.currentScreen instanceof ChatScreen)) return;
 
         List<Module> enabledModules = SilkClient.INSTANCE.getModuleManager().getEnabledModules();
 
@@ -64,16 +61,15 @@ public class ArrayList extends Module {
             updateAnimations(enabledModules);
         }
 
-        if (enabledModules.isEmpty() && moduleAnimations.isEmpty())
-            return;
+        if (enabledModules.isEmpty() && moduleAnimations.isEmpty()) return;
 
-        List<Module> sortedModules = new java.util.ArrayList<>(enabledModules);
+        List<Module> sortedModules = new ArrayList<>(enabledModules);
         int fontId = getFontId();
         if (sortMode.getMode().equals("Length")) {
-            sortedModules.sort(Comparator
-                    .comparingDouble(
-                            m -> -NanoVGRenderer.getTextWidthWithFont(getModuleDisplayText(m),
-                                    (float) fontSize.getValue(), fontId)));
+            sortedModules.sort(Comparator.comparingDouble(
+                    m -> -NanoVGRenderer.getTextWidthWithFont(getModuleDisplayText(m),
+                            (float) fontSize.getValue(), fontId)
+            ));
         } else {
             sortedModules.sort(Comparator.comparing(Module::getName));
         }
@@ -102,25 +98,18 @@ public class ArrayList extends Module {
         float currentY = isBottom ? screenHeight - yOff : yOff;
         float previousWidth = 0;
 
-        List<String> modulesToRender = new java.util.ArrayList<>();
-        for (Module m : modules) {
-            modulesToRender.add(m.getName());
-        }
+        List<String> modulesToRender = new ArrayList<>();
+        for (Module m : modules) modulesToRender.add(m.getName());
         if (animations.getValue()) {
-            for (String name : moduleAnimations.keySet()) {
-                if (!modulesToRender.contains(name)) {
-                    modulesToRender.add(name);
-                }
-            }
+            for (String name : moduleAnimations.keySet())
+                if (!modulesToRender.contains(name)) modulesToRender.add(name);
         }
 
         for (int i = 0; i < modulesToRender.size(); i++) {
+            NanoVGRenderer.save(); // isolate NanoVG state per module
+
             String moduleName = modulesToRender.get(i);
             Module module = modules.stream().filter(m -> m.getName().equals(moduleName)).findFirst().orElse(null);
-
-            if (module == null && !animations.getValue())
-                continue;
-
             String displayText = module != null ? getModuleDisplayText(module) : moduleName;
 
             float animProgress = 1.0f;
@@ -128,8 +117,10 @@ public class ArrayList extends Module {
                 ModuleAnimation anim = moduleAnimations.get(moduleName);
                 if (anim != null) {
                     animProgress = anim.progress;
-                    if (animProgress <= 0)
+                    if (animProgress <= 0f) {
+                        NanoVGRenderer.restore();
                         continue;
+                    }
                 }
             }
 
@@ -140,7 +131,6 @@ public class ArrayList extends Module {
             float bgHeight = textHeight + pad * 2;
 
             float animatedWidth = bgWidth * animProgress;
-
             float x = isRight ? screenWidth - animatedWidth - xOff : xOff;
             float y = isBottom ? currentY - bgHeight : currentY;
 
@@ -151,7 +141,6 @@ public class ArrayList extends Module {
                     case "Matt Black" -> new Color(10, 10, 10, alpha);
                     default -> new Color(20, 20, 25, alpha);
                 };
-
                 NanoVGRenderer.drawRoundedRect(x, y, animatedWidth, bgHeight, radius, bgColor);
             }
 
@@ -159,52 +148,8 @@ public class ArrayList extends Module {
                 Color outlineColor = getModuleColor(i, modules.size());
                 outlineColor = new Color(outlineColor.getRed(), outlineColor.getGreen(),
                         outlineColor.getBlue(), (int) (outlineColor.getAlpha() * animProgress));
-                float outlineW = (float) outlineWidth.getValue();
-
-                if (radius > 0) {
-                    NanoVGRenderer.drawRoundedRectOutline(x, y, animatedWidth, bgHeight, radius, outlineW,
-                            outlineColor);
-                } else {
-                    if (isRight) {
-                        if (i == 0) {
-                            NanoVGRenderer.drawLine(x, y, x + animatedWidth, y, outlineW, outlineColor);
-                        }
-
-                        NanoVGRenderer.drawLine(x, y, x, y + bgHeight, outlineW, outlineColor);
-
-                        if (i > 0 && previousWidth != animatedWidth) {
-                            float prevX = screenWidth - previousWidth - xOff;
-                            NanoVGRenderer.drawLine(x, y, prevX, y, outlineW, outlineColor);
-                        }
-
-                        if (i == modules.size() - 1) {
-                            NanoVGRenderer.drawLine(x, y + bgHeight, x + animatedWidth, y + bgHeight, outlineW,
-                                    outlineColor);
-                        }
-
-                        NanoVGRenderer.drawLine(x + animatedWidth, y, x + animatedWidth, y + bgHeight, outlineW,
-                                outlineColor);
-                    } else {
-                        if (i == 0) {
-                            NanoVGRenderer.drawLine(x, y, x + animatedWidth, y, outlineW, outlineColor);
-                        }
-
-                        NanoVGRenderer.drawLine(x, y, x, y + bgHeight, outlineW, outlineColor);
-
-                        NanoVGRenderer.drawLine(x + animatedWidth, y, x + animatedWidth, y + bgHeight, outlineW,
-                                outlineColor);
-
-                        if (i > 0 && previousWidth != animatedWidth) {
-                            float prevX = xOff + previousWidth;
-                            NanoVGRenderer.drawLine(prevX, y, x + animatedWidth, y, outlineW, outlineColor);
-                        }
-
-                        if (i == modules.size() - 1) {
-                            NanoVGRenderer.drawLine(x, y + bgHeight, x + animatedWidth, y + bgHeight, outlineW,
-                                    outlineColor);
-                        }
-                    }
-                }
+                NanoVGRenderer.drawRoundedRectOutline(x, y, animatedWidth, bgHeight, radius,
+                        (float) outlineWidth.getValue(), outlineColor);
             }
 
             if (showBar.getValue()) {
@@ -212,15 +157,13 @@ public class ArrayList extends Module {
                 barColor = new Color(barColor.getRed(), barColor.getGreen(),
                         barColor.getBlue(), (int) (barColor.getAlpha() * animProgress));
                 if (isRight) {
-                    NanoVGRenderer.drawRoundedRect(x + animatedWidth - barW, y, barW, bgHeight,
-                            radius, barColor);
+                    NanoVGRenderer.drawRoundedRect(x + animatedWidth - barW, y, barW, bgHeight, radius, barColor);
                 } else {
                     NanoVGRenderer.drawRoundedRect(x, y, barW, bgHeight, radius, barColor);
                 }
             }
 
             NanoVGRenderer.scissor(x, y, animatedWidth, bgHeight);
-
             if (colorMode.getMode().equals("Gradient")) {
                 drawGradientText(displayText, x + pad + (isRight ? 0 : (showBar.getValue() ? barW : 0)),
                         y + pad, size, animProgress, fontId);
@@ -232,15 +175,11 @@ public class ArrayList extends Module {
                 float textY = y + pad;
                 NanoVGRenderer.drawTextWithFont(displayText, textX, textY, size, textColor, fontId);
             }
-
             NanoVGRenderer.resetScissor();
+            NanoVGRenderer.restore(); // end isolation
 
             previousWidth = animatedWidth;
-            if (isBottom) {
-                currentY -= bgHeight + gap;
-            } else {
-                currentY += bgHeight + gap;
-            }
+            currentY = isBottom ? currentY - (bgHeight + gap) : currentY + (bgHeight + gap);
         }
     }
 
@@ -262,9 +201,7 @@ public class ArrayList extends Module {
 
     private String getModuleDisplayText(Module module) {
         String name = module.getName();
-        if (!showSuffix.getValue()) {
-            return name;
-        }
+        if (!showSuffix.getValue()) return name;
 
         NumberSetting numberSetting = null;
         for (Setting setting : module.getSettings()) {
@@ -273,25 +210,15 @@ public class ArrayList extends Module {
                 break;
             }
         }
-
-        if (numberSetting == null) {
-            return name;
-        }
+        if (numberSetting == null) return name;
 
         double value = numberSetting.getValue();
-        String formattedValue;
-        if (value == (long) value) {
-            formattedValue = String.format("%d", (long) value);
-        } else {
-            formattedValue = String.format("%.1f", value);
-        }
-
+        String formattedValue = (value == (long) value) ? String.format("%d", (long) value) : String.format("%.1f", value);
         return name + " [" + formattedValue + "]";
     }
 
     private void updateAnimations(List<Module> enabledModules) {
         float delta = (float) (animationSpeed.getValue() * 0.016);
-
         for (Module module : enabledModules) {
             moduleAnimations.putIfAbsent(module.getName(), new ModuleAnimation());
         }
@@ -299,13 +226,10 @@ public class ArrayList extends Module {
         moduleAnimations.entrySet().removeIf(entry -> {
             ModuleAnimation anim = entry.getValue();
             boolean isEnabled = enabledModules.stream().anyMatch(m -> m.getName().equals(entry.getKey()));
-
-            if (isEnabled) {
-                anim.progress = Math.min(1.0f, anim.progress + delta);
-            } else {
-                anim.progress = Math.max(0.0f, anim.progress - delta);
-            }
-
+            if (isEnabled)
+                anim.progress = Math.min(1.0f, MathHelper.lerp(0.2f, anim.progress, 1.0f));
+            else
+                anim.progress = Math.max(0.0f, MathHelper.lerp(0.2f, anim.progress, 0.0f));
             return anim.progress <= 0 && !isEnabled;
         });
     }
@@ -313,15 +237,12 @@ public class ArrayList extends Module {
     private void drawGradientText(String text, float x, float y, float size, float alpha, int fontId) {
         double time = (System.currentTimeMillis() / 1000.0) * gradientSpeed.getValue();
         float cursorX = x;
-
         Color baseColor = gradientColor.getValue();
-
         for (int i = 0; i < text.length(); i++) {
             String ch = String.valueOf(text.charAt(i));
             double phase = time + i * gradientSpread.getValue();
             double waveValue = (Math.sin(phase) + 1.0) * 0.5;
             double wave = Math.sin(waveValue * Math.PI * 0.5);
-
             int waved = applyWaveColor(baseColor.getRGB(), wave, alpha);
             NanoVGRenderer.drawTextWithFont(ch, cursorX, y, size, new Color(waved, true), fontId);
             cursorX += NanoVGRenderer.getTextWidthWithFont(ch, size, fontId);

@@ -53,20 +53,17 @@ public final class TargetHUD extends Module {
 
     @EventHandler
     private void onRender2D(Render2DEvent event) {
-        if (isNull())
-            return;
+        if (isNull()) return;
 
         PlayerEntity target = findTarget();
-        if (target == null && mc.currentScreen == null) {
-            return;
-        }
+        if (target == null && mc.currentScreen == null) return;
 
         draggable.update();
 
         float x = draggable.getX();
         float y = draggable.getY();
 
-        NanoVGRenderer.beginFrame();
+        if (!NanoVGRenderer.beginFrame()) return;
 
         int alpha = transparency.getValueInt();
         int dragAlpha = Math.min(255, alpha + 30);
@@ -89,7 +86,7 @@ public final class TargetHUD extends Module {
             renderPlayerHead(event.getContext(), target, (int) headX, (int) headY);
         }
 
-        NanoVGRenderer.beginFrame();
+        if (!NanoVGRenderer.beginFrame()) return;
 
         float barX = headX + HEAD_SIZE + PADDING;
         float barY = y + PADDING + 6;
@@ -97,8 +94,7 @@ public final class TargetHUD extends Module {
         float barHeight = 6;
 
         String name = target != null ? target.getName().getString() : "Target";
-        float nameY = barY;
-        drawPoppinsText(name, barX, nameY, 9f, new Color(255, 255, 255, 255));
+        drawPoppinsText(name, barX, barY, 9f, Color.WHITE);
 
         int barAlpha = Math.min(255, alpha + 20);
         Color barBgColor = new Color(15, 15, 20, barAlpha);
@@ -112,15 +108,13 @@ public final class TargetHUD extends Module {
         float deltaTime = mc.getRenderTickCounter().getTickDelta(true) / 20f;
         float animationSpeed = 3.0f;
 
-        if (Math.abs(healthPercent - lastHealthPercent) > 0.001f) {
+        if (Math.abs(healthPercent - lastHealthPercent) > 0.001f)
             lastHealthPercent = healthPercent;
-        }
 
-        if (animatedHealthPercent > lastHealthPercent) {
+        if (animatedHealthPercent > lastHealthPercent)
             animatedHealthPercent = Math.max(lastHealthPercent, animatedHealthPercent - animationSpeed * deltaTime);
-        } else if (animatedHealthPercent < lastHealthPercent) {
+        else if (animatedHealthPercent < lastHealthPercent)
             animatedHealthPercent = Math.min(lastHealthPercent, animatedHealthPercent + animationSpeed * deltaTime);
-        }
 
         float healthBarWidth = barWidth * animatedHealthPercent;
 
@@ -138,10 +132,8 @@ public final class TargetHUD extends Module {
 
     @EventHandler
     private void onAttack(AttackEvent e) {
-        if (!particles.getValue())
-            return;
-        if (!(e.getTarget() instanceof LivingEntity target))
-            return;
+        if (!particles.getValue()) return;
+        if (!(e.getTarget() instanceof LivingEntity target)) return;
 
         long now = System.currentTimeMillis();
         int count = particleCount.getValueInt();
@@ -204,39 +196,26 @@ public final class TargetHUD extends Module {
     }
 
     private static class HUDParticle {
-        float x, y;
-        float vx, vy;
-        float size;
+        float x, y, vx, vy, size;
         Color color;
         long spawnTime;
-
         HUDParticle(float x, float y, float vx, float vy, float size, Color color, long spawnTime) {
-            this.x = x;
-            this.y = y;
-            this.vx = vx;
-            this.vy = vy;
-            this.size = size;
-            this.color = color;
-            this.spawnTime = spawnTime;
+            this.x = x; this.y = y; this.vx = vx; this.vy = vy;
+            this.size = size; this.color = color; this.spawnTime = spawnTime;
         }
     }
 
     private PlayerEntity findTarget() {
-        if (mc.player == null || mc.world == null) {
-            return null;
-        }
+        if (mc.player == null || mc.world == null) return null;
 
-        if (mc.targetedEntity instanceof PlayerEntity player && player.isAlive() && player != mc.player
-                && !player.isSpectator()) {
+        if (mc.targetedEntity instanceof PlayerEntity player && player.isAlive() && player != mc.player && !player.isSpectator())
             return player;
-        }
 
         double range = 8.0;
         PlayerEntity closest = null;
         double closestDistance = Double.MAX_VALUE;
         for (PlayerEntity player : mc.world.getPlayers()) {
-            if (player == mc.player || !player.isAlive() || player.isSpectator())
-                continue;
+            if (player == mc.player || !player.isAlive() || player.isSpectator()) continue;
             double distance = mc.player.distanceTo(player);
             if (distance <= range && distance < closestDistance) {
                 closest = player;
@@ -252,12 +231,7 @@ public final class TargetHUD extends Module {
         float radius = HEAD_SIZE / 2f;
 
         Color accentColor = cc.silk.module.modules.client.NewClickGUIModule.getAccentColor();
-        Color headBg = new Color(
-                accentColor.getRed(),
-                accentColor.getGreen(),
-                accentColor.getBlue(),
-                80);
-
+        Color headBg = new Color(accentColor.getRed(), accentColor.getGreen(), accentColor.getBlue(), 80);
         NanoVGRenderer.drawCircle(centerX, centerY, radius, headBg);
     }
 
@@ -268,16 +242,10 @@ public final class TargetHUD extends Module {
 
     private void renderPlayerHead(DrawContext context, PlayerEntity player, int x, int y) {
         Identifier texture = resolveSkin(player);
-        if (texture == null) {
-            return;
-        }
+        if (texture == null) return;
 
         MatrixStack matrices = context.getMatrices();
         matrices.push();
-        
-        // this aint working gang :Sob:
-        NanoVGRenderer.save();
-        NanoVGRenderer.scissor(x, y, HEAD_SIZE, HEAD_SIZE);
 
         matrices.translate(x, y, 0);
         float scale = HEAD_SIZE / 8.0f;
@@ -289,20 +257,15 @@ public final class TargetHUD extends Module {
         context.drawTexture(RenderLayer::getGuiTextured, texture, 0, 0, 40f, 8f, 8, 8, 64, 64);
         RenderSystem.disableBlend();
 
-        NanoVGRenderer.resetScissor();
-        NanoVGRenderer.restore();
-
         matrices.pop();
     }
 
     private Identifier resolveSkin(PlayerEntity player) {
         SkinTextures textures;
-        if (player instanceof AbstractClientPlayerEntity clientPlayer) {
+        if (player instanceof AbstractClientPlayerEntity clientPlayer)
             textures = clientPlayer.getSkinTextures();
-        } else {
+        else
             textures = DefaultSkinHelper.getSkinTextures(player.getUuid());
-        }
         return textures.texture();
     }
-
 }

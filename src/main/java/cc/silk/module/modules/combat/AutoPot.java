@@ -119,7 +119,7 @@ public final class AutoPot extends Module {
     }
 
     private void executeThrow() {
-        mc.player.getInventory().selectedSlot = availablePotionSlots.get(0);
+        mc.player.getInventory().selectedSlot = availablePotionSlots.getFirst();
         ((MinecraftClientAccessor) mc).invokeDoItemUse();
         isWaitingToThrow = false;
         startRotation(savedPitch);
@@ -183,8 +183,7 @@ public final class AutoPot extends Module {
     
     private boolean canThrowPotion() {
         if (minPlayerDistance.getValueFloat() > 0 && isPlayerTooClose()) return false;
-        if (requireOnGround.getValue() && !mc.player.isOnGround()) return false;
-        return true;
+        return !requireOnGround.getValue() || mc.player.isOnGround();
     }
     
     private boolean isPlayerTooClose() {
