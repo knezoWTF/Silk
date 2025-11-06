@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class MixinClientConnection {
 
     @Inject(method = "handlePacket", at = @At("HEAD"), cancellable = true)
-    private void receivePacketEventInject(Packet<?> packet, PacketListener listener, CallbackInfo ci) {
+    private static void receivePacketEventInject(Packet<?> packet, PacketListener listener, CallbackInfo ci) {
         postPacketEvent(packet, TransferOrder.RECEIVE, ci);
     }
 
