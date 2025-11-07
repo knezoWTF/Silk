@@ -18,6 +18,7 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.Items;
 import net.minecraft.util.hit.EntityHitResult;
+// recoding this either way so
 
 public final class ShieldBreaker extends Module {
     public static boolean breakingShield = false;
@@ -73,7 +74,7 @@ public final class ShieldBreaker extends Module {
             if (!(mc.player.getMainHandStack().getItem() instanceof AxeItem)) {
                 if (reactionTimer.hasElapsedTime(reactionDelay.getValueInt()) && swapTimer.hasElapsedTime(swapDelay.getValueInt())) {
                     breakingShield = true;
-                    if (savedSlot == -1) savedSlot = mc.player.getInventory().selectedSlot;
+                    if (savedSlot == -1) savedSlot = mc.player.getInventory().getSelectedSlot();
                     InventoryUtil.swapToWeapon(AxeItem.class);
                     attackTimer.reset();
                 }
@@ -94,7 +95,7 @@ public final class ShieldBreaker extends Module {
             if (!reactionTimer.hasElapsedTime(reactionDelay.getValueInt() / 2)) reactionTimer.reset();
 
             if (savedSlot != -1 && swapBackTimer.hasElapsedTime(swapBackDelay.getValueInt())) {
-                if (revertSlot.getValue()) mc.player.getInventory().selectedSlot = savedSlot;
+                if (revertSlot.getValue()) mc.player.getInventory().setSelectedSlot(savedSlot);
                 savedSlot = -1;
             }
         }
@@ -105,11 +106,12 @@ public final class ShieldBreaker extends Module {
     @Override
     public void onDisable() {
         if (savedSlot != -1 && revertSlot.getValue()) {
-            mc.player.getInventory().selectedSlot = savedSlot;
+            mc.player.getInventory().setSelectedSlot(savedSlot);
         }
         savedSlot = -1;
         breakingShield = false;
         lastAttackPressed = false;
         super.onDisable();
     }
+
 }

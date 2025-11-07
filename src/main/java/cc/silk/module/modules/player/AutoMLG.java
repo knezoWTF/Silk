@@ -45,7 +45,7 @@ public final class AutoMLG extends Module {
         if (mc.player.fallDistance < fallDistance.getValue()) return;
         if (mc.player.getVelocity().y >= -0.6) return;
         if (!InventoryUtil.hasItem(Items.WATER_BUCKET)) return;
-        storedSlot = mc.player.getInventory().selectedSlot;
+        storedSlot = mc.player.getInventory().getSelectedSlot();
         storedPitch = mc.player.getPitch();
         InventoryUtil.swapToSlot(Items.WATER_BUCKET);
         stage = 1;
@@ -84,7 +84,7 @@ public final class AutoMLG extends Module {
 
     private void finishSequence() {
         if (storedSlot >= 0) {
-            mc.player.getInventory().selectedSlot = storedSlot;
+            mc.player.getInventory().setSelectedSlot(storedSlot);
         }
         if (changedPitch) {
             mc.player.setPitch(storedPitch);

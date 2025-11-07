@@ -5,11 +5,14 @@ import cc.silk.mixin.MinecraftClientAccessor;
 import cc.silk.module.Category;
 import cc.silk.module.Module;
 import cc.silk.module.setting.NumberSetting;
+import cc.silk.utils.mc.InventoryUtil;
+import cc.silk.utils.mc.PlayerUtil;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.MaceItem;
-import net.minecraft.item.SwordItem;
+import net.minecraft.item.PlaceableOnWaterItem;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 
@@ -33,7 +36,7 @@ public class SwordSwap extends Module {
 
         if (shouldSwitchBack && System.currentTimeMillis() - switchTime >= switchDelay.getValue()) {
             if (originalSlot != -1) {
-                mc.player.getInventory().selectedSlot = originalSlot;
+                mc.player.getInventory().setSelectedSlot(originalSlot);
                 originalSlot = -1;
             }
             shouldSwitchBack = false;
@@ -42,24 +45,25 @@ public class SwordSwap extends Module {
         boolean attackPressed = mc.options.attackKey.isPressed();
 
         if (attackPressed && !attackPressedLastTick) {
-            var heldItem = mc.player.getMainHandStack().getItem();
+            var heldStack = mc.player.getMainHandStack();
+            var heldItem = heldStack.getItem(); // Item
+
             boolean isAxe = heldItem instanceof AxeItem;
             boolean isMace = heldItem instanceof MaceItem;
-            boolean isSword = heldItem instanceof SwordItem;
+            boolean isSword = heldStack.isIn(ItemTags.SWORDS);
+
 
             if (!isAxe && !isMace && !isSword) {
                 HitResult hitResult = mc.crosshairTarget;
                 if (hitResult != null && hitResult.getType() == HitResult.Type.ENTITY) {
                     var entity = ((EntityHitResult) hitResult).getEntity();
                     if (entity != null && !(entity instanceof EndCrystalEntity)) {
-                        int swordSlot = findSwordSlot();
-                        if (swordSlot != -1) {
-                            originalSlot = mc.player.getInventory().selectedSlot;
-                            mc.player.getInventory().selectedSlot = swordSlot;
+                            originalSlot = mc.player.getInventory().getSelectedSlot();
+                            InventoryUtil.swapToSword();
                             ((MinecraftClientAccessor) mc).invokeDoAttack();
                             switchTime = System.currentTimeMillis();
                             shouldSwitchBack = true;
-                        }
+
                     }
                 }
             }
@@ -68,19 +72,10 @@ public class SwordSwap extends Module {
         attackPressedLastTick = attackPressed;
     }
 
-    private int findSwordSlot() {
-        for (int i = 0; i < 9; i++) {
-            if (mc.player.getInventory().getStack(i).getItem() instanceof SwordItem) {
-                return i;
-            }
-        }
-        return -1;
-    }
-
     @Override
     public void onDisable() {
         if (originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
             originalSlot = -1;
         }
         shouldSwitchBack = false;

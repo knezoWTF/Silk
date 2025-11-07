@@ -55,7 +55,7 @@ public final class AutoExtinguish extends Module {
     private void startExtinguishing() {
         isExtinguishing = true;
         originalPitch = mc.player.getPitch();
-        originalSlot = mc.player.getInventory().selectedSlot;
+        originalSlot = mc.player.getInventory().getSelectedSlot();
 
         long min = minMS.getValueInt();
         long max = maxMS.getValueInt();
@@ -103,7 +103,7 @@ public final class AutoExtinguish extends Module {
 
                 case RETURNING:
                     if (toPrevSlot.getValue()) {
-                        mc.player.getInventory().selectedSlot = originalSlot;
+                        mc.player.getInventory().setSelectedSlot(originalSlot);
                     }
                     if (rotateBack.getValue()) {
                         mc.player.setPitch(originalPitch);
@@ -119,7 +119,7 @@ public final class AutoExtinguish extends Module {
     private void finishExtinguishing() {
         isExtinguishing = false;
         if (toPrevSlot.getValue()) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
         }
         if (rotateBack.getValue()) {
             mc.player.setPitch(originalPitch);

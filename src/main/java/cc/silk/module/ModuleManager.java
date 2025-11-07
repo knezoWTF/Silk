@@ -2,7 +2,6 @@ package cc.silk.module;
 
 import cc.silk.module.modules.client.Client;
 import cc.silk.module.modules.client.ClientSettingsModule;
-import cc.silk.module.modules.client.Debugger;
 import cc.silk.module.modules.client.KeybindsModule;
 import cc.silk.module.modules.client.NewClickGUIModule;
 import cc.silk.module.modules.client.Secret;
@@ -73,7 +72,7 @@ public final class ModuleManager {
 
         // Render
         add(
-                new ContainerSlots(), new FullBright(), new Watermark(), new TargetHUD(),
+                new FullBright(), new Watermark(), new TargetHUD(),
                 new SwingSpeed(),
                 new Notifications(), new ArrowESP(), new OutlineESP(), new ESP2D(), new TargetESP(),
                 new ArrayList());
@@ -84,7 +83,7 @@ public final class ModuleManager {
                 new PearlKey(), new PearlCatch(), new WindChargeKey(), new Teams(), new FakePlayer());
 
         // Client
-        add(new NewClickGUIModule(), new ClientSettingsModule(), new Client(), new Debugger(),
+        add(new NewClickGUIModule(), new ClientSettingsModule(), new Client(),
                 new Secret(), new KeybindsModule());
     }
 

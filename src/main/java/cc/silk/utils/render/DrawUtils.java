@@ -10,7 +10,7 @@ import org.lwjgl.opengl.GL40C;
 import java.awt.*;
 
 public class DrawUtils {
-
+/*
     public static void drawRect(MatrixStack matrices, float x, float y, float x2, float y2, Color c) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         setupRender();
@@ -88,4 +88,6 @@ public class DrawUtils {
         bufferBuilder.vertex(matrix, x, y1, 0.0F).color(bottomLeftColor.getRGB());
         bufferBuilder.vertex(matrix, x1, y1, 0.0F).color(bottomRightColor.getRGB());
     }
+
+ */
 }

@@ -379,7 +379,7 @@ public class NewClickGUI extends Screen {
             float transformedY = (searchBarY - centerY) * scale + centerY;
             float transformedWidth = SEARCH_BAR_WIDTH * scale;
             float transformedHeight = SEARCH_BAR_HEIGHT * scale;
-            GuiGlowHelper.drawGuiGlow(context, transformedX, transformedY, transformedWidth, transformedHeight, 6f * scale);
+          //  GuiGlowHelper.drawGuiGlow(context, transformedX, transformedY, transformedWidth, transformedHeight, 6f * scale);
         }
     }
     

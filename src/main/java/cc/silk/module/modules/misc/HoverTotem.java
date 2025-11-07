@@ -96,7 +96,7 @@ public final class HoverTotem extends Module {
 
     private boolean hasTotemInHotbar() {
         if (isNull()) return false;
-        return mc.player.getInventory().main.subList(0, 9).stream()
+        return mc.player.getInventory().getMainStacks().subList(0, 9).stream()
                 .anyMatch(stack -> stack.getItem() == Items.TOTEM_OF_UNDYING);
     }
 
@@ -137,9 +137,6 @@ public final class HoverTotem extends Module {
         return list.stream().mapToDouble(Long::doubleValue).average().orElse(0);
     }
 
-    private double calculateAverage(List<Double> list) {
-        return list.stream().mapToDouble(Double::doubleValue).average().orElse(0);
-    }
 
     private void updateStandardDeviationTracking() {
         if (recentIntervals.size() < 2) return;

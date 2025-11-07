@@ -8,7 +8,7 @@ import org.lwjgl.opengl.GL20;
 import org.lwjgl.opengl.GL30;
 
 import java.awt.*;
-
+/*
 public class GlowRenderer {
     private static final String SHADER_NAME = "glow";
     private static int vao = -1;
@@ -175,4 +175,6 @@ public class GlowRenderer {
         }
         initialized = false;
     }
-}
+
+ */
+

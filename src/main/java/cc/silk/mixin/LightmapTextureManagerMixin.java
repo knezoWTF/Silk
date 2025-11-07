@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LightmapTextureManager.class)
 public class LightmapTextureManagerMixin {
-    @Inject(method = "getBrightness", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "getBrightness*", at = @At("HEAD"), cancellable = true)
     private static void setBrightness(CallbackInfoReturnable<Float> ci) {
         if (SilkClient.INSTANCE.moduleManager.getModule(FullBright.class).get().isEnabled()) ci.setReturnValue(1.0F);
     }

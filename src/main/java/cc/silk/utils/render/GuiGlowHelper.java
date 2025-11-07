@@ -7,7 +7,7 @@ import net.minecraft.client.util.math.MatrixStack;
 import java.awt.*;
 
 public class GuiGlowHelper {
-    
+    /*
     public static void drawGuiGlow(DrawContext context, float x, float y, float width, float height, float radius) {
         if (!ClientSettingsModule.isGuiGlowEnabled()) {
             return;
@@ -37,6 +37,8 @@ public class GuiGlowHelper {
         GlowRenderer.drawGlowBorder(matrices, x, y, width, height, 
                                    radius, customColor, intensity, thickness, bloomRadius);
     }
+
+
     
     public static void drawCustomGlow(DrawContext context, float x, float y, float width, float height,
                                      float radius, Color color, float intensity, 
@@ -91,5 +93,7 @@ public class GuiGlowHelper {
                           ClientSettingsModule.getGlowColor());
         }
     }
+
+     */
 }
 

@@ -10,7 +10,7 @@ import java.util.List;
 
 @UtilityClass
 public final class HudComponentUtils {
-
+    /*
     public static void drawLineGraph(DrawContext context, int x, int y, int width, int height,
                                      List<Float> data, Color lineColor, Color fillColor, String title) {
         if (data.isEmpty()) return;
@@ -333,4 +333,6 @@ public final class HudComponentUtils {
             data.clear();
         }
     }
+
+     */
 } 

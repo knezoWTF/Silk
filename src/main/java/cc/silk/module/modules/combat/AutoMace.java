@@ -99,14 +99,14 @@ public final class AutoMace extends Module {
                 player.isBlocking();
 
         if (targetBlocking && fallDist > minFallDistance.getValueFloat() && !slamExecuted && slamTick == 0) {
-            if (savedSlot == -1) savedSlot = mc.player.getInventory().selectedSlot;
+            if (savedSlot == -1) savedSlot = mc.player.getInventory().getSelectedSlot();
             slamTick = 1;
         }
 
         if (slamTick == 1) {
             int axeSlot = getAxeSlotId();
             if (axeSlot != -1) {
-                mc.player.getInventory().selectedSlot = axeSlot;
+                mc.player.getInventory().setSelectedSlot(axeSlot);
                 ((MinecraftClientAccessor)mc).invokeDoAttack();
             }
             slamTick = 2;
@@ -119,7 +119,7 @@ public final class AutoMace extends Module {
 
     private void handleMaceAttack(Entity target) {
         if (!hasMace()) {
-            if (savedSlot == -1) savedSlot = mc.player.getInventory().selectedSlot;
+            if (savedSlot == -1) savedSlot = mc.player.getInventory().getSelectedSlot();
             switchToMace();
         }
 
@@ -163,7 +163,7 @@ public final class AutoMace extends Module {
         for (int i = 0; i < 9; i++) {
             ItemStack stack = mc.player.getInventory().getStack(i);
             if (stack.getItem() == Items.MACE) {
-                mc.player.getInventory().selectedSlot = i;
+                mc.player.getInventory().setSelectedSlot(i);
                 return;
             }
         }
@@ -171,7 +171,7 @@ public final class AutoMace extends Module {
 
     private void switchToSlot(int slot) {
         if (slot >= 0 && slot < 9) {
-            mc.player.getInventory().selectedSlot = slot;
+            mc.player.getInventory().setSelectedSlot(slot);
         }
     }
 

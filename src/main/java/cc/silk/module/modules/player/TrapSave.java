@@ -8,7 +8,6 @@ import cc.silk.module.Category;
 import cc.silk.module.Module;
 import cc.silk.module.setting.BooleanSetting;
 import cc.silk.module.setting.NumberSetting;
-import cc.silk.utils.render.font.util.RendererUtils;
 import cc.silk.utils.math.TimerUtil;
 import cc.silk.utils.mc.ChatUtil;
 import lombok.Getter;
@@ -62,7 +61,7 @@ public final class TrapSave extends Module {
 
     private final TimerUtil scanTimer = new TimerUtil();
     private final TimerUtil warningTimer = new TimerUtil();
-    private final List<TrapCluster> detectedTraps = new ArrayList<>();
+    // private final List<TrapCluster> detectedTraps = new ArrayList<>();
     private boolean trapDetected;
     private String detectedTrapType = "";
     private int trapCount;
@@ -75,7 +74,7 @@ public final class TrapSave extends Module {
         this.addSettings(scanRadius, scanHeight, maxExpansion, soundAlert, showWarning, outlineWidth,
                 tntColor, redstoneColor, pistonColor, leverColor, armorStandColor);
     }
-
+    /*
     @EventHandler
     private void onEventRender3D(Render3DEvent event) {
         if (isValidGameState() || detectedTraps.isEmpty()) return;
@@ -489,4 +488,6 @@ public final class TrapSave extends Module {
             return blocks.size() + armorStands.size();
         }
     }
+
+     */
 }

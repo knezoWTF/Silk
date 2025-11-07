@@ -13,6 +13,7 @@ import cc.silk.utils.friend.FriendManager;
 import cc.silk.utils.math.MathUtils;
 import cc.silk.utils.math.TimerUtil;
 import cc.silk.utils.mc.CombatUtil;
+import cc.silk.utils.mc.PlayerUtil;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.block.Blocks;
 import net.minecraft.entity.Entity;
@@ -24,7 +25,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.WindChargeEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.SwordItem;
 import net.minecraft.util.hit.EntityHitResult;
 import org.lwjgl.glfw.GLFW;
 
@@ -113,10 +113,8 @@ public final class TriggerBot extends Module {
         if (!hasTarget(target)) return;
 
         if (respectShields.getValue()) {
-            Item item = mc.player.getMainHandStack().getItem();
             if (target instanceof PlayerEntity playerTarget &&
-                    CombatUtil.isShieldFacingAway(playerTarget) &&
-                    item instanceof SwordItem) {
+                    CombatUtil.isShieldFacingAway(playerTarget) && PlayerUtil.isHoldingSword()) {
                 return;
             }
         }
@@ -257,7 +255,7 @@ public final class TriggerBot extends Module {
         if (!useOnlySwordOrAxe.getValue()) return true;
         assert mc.player != null;
         Item item = mc.player.getMainHandStack().getItem();
-        return item instanceof AxeItem || item instanceof SwordItem;
+        return item instanceof AxeItem || PlayerUtil.isHoldingSword();
     }
 
     public void attack() {

@@ -60,7 +60,7 @@ public final class AutoDoubleHand extends Module {
     private boolean isHoldingTotem() {
         if (isNull()) return false;
         
-        int currentSlot = mc.player.getInventory().selectedSlot;
+        int currentSlot = mc.player.getInventory().getSelectedSlot();
         if (originalSlot != -1 && currentSlot == (totemSlot.getValueInt() - 1)) {
             return true;
         }
@@ -77,14 +77,14 @@ public final class AutoDoubleHand extends Module {
         }
 
         if (totemSlotIndex != -1) {
-            originalSlot = mc.player.getInventory().selectedSlot;
-            mc.player.getInventory().selectedSlot = totemSlotIndex;
+            originalSlot = mc.player.getInventory().getSelectedSlot();
+            mc.player.getInventory().setSelectedSlot(totemSlotIndex);
         }
     }
 
     private void switchBack() {
         if (isNull()) return;
-        mc.player.getInventory().selectedSlot = originalSlot;
+        mc.player.getInventory().setSelectedSlot(originalSlot);
         originalSlot = -1;
     }
 
@@ -102,7 +102,7 @@ public final class AutoDoubleHand extends Module {
     @Override
     public void onDisable() {
         if (!isNull() && originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
             originalSlot = -1;
         }
         super.onDisable();

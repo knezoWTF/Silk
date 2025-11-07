@@ -13,7 +13,6 @@ import cc.silk.utils.mc.InventoryUtil;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.item.Items;
-import net.minecraft.item.SwordItem;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -68,7 +67,7 @@ public final class AutoCrystal extends Module {
 
                     if (mc.player.getPos().distanceTo(crystal.getPos()) <= 4.5) {
                         if (antiWeakness.getValue() && mc.player.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.WEAKNESS)) {
-                            InventoryUtil.swapToWeapon(SwordItem.class);
+                            InventoryUtil.swapToSword();
                         }
                         ((MinecraftClientAccessor) mc).invokeDoAttack();
                     }
@@ -121,7 +120,7 @@ public final class AutoCrystal extends Module {
     @Override
     public void onEnable() {
         super.onEnable();
-        if (autoSwitch.getValue()) originalSlot = mc.player.getInventory().selectedSlot;
+        if (autoSwitch.getValue()) originalSlot = mc.player.getInventory().getSelectedSlot();
         timer.reset();
     }
 
@@ -129,7 +128,7 @@ public final class AutoCrystal extends Module {
     public void onDisable() {
         super.onDisable();
         if (switchBack.getValue() && originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
         }
         originalSlot = -1;
     }
@@ -138,4 +137,4 @@ public final class AutoCrystal extends Module {
     public int getKey() {
         return -1;
     }
-}// reverted
+}

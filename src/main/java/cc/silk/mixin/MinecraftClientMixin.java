@@ -7,8 +7,6 @@ import cc.silk.event.impl.player.ItemUseEvent;
 import cc.silk.utils.IMinecraft;
 import cc.silk.event.impl.player.TickEvent;
 import cc.silk.event.impl.world.WorldChangeEvent;
-import cc.silk.gui.ClickGui;
-import cc.silk.module.modules.client.ClickGUIModule;
 import cc.silk.module.modules.client.Client;
 import cc.silk.profiles.ProfileManager;
 import net.minecraft.client.MinecraftClient;
@@ -48,7 +46,7 @@ public class MinecraftClientMixin implements IMinecraft {
         if (optionalClientModule.isPresent()) {
             Client client = optionalClientModule.get();
             if (client.isEnabled() && client.getTitle()) {
-                cir.setReturnValue("Silk 1.21.1");
+                cir.setReturnValue("Silk 1.21.8");
             }
         }
     }
@@ -67,17 +65,6 @@ public class MinecraftClientMixin implements IMinecraft {
 
         if (world != null) {
             SilkClient.INSTANCE.getSilkEventBus().post(new TickEvent());
-        }
-
-        var optionalClickGuiModule = SilkClient.INSTANCE.getModuleManager().getModule(ClickGUIModule.class);
-        if (optionalClickGuiModule.isPresent()) {
-            ClickGUIModule clickGuiModule = optionalClickGuiModule.get();
-            if (clickGuiModule.isEnabled() && SilkClient.mc.currentScreen == null && world != null) {
-                SilkClient.mc.setScreen(new ClickGui());
-            }
-            else if (!clickGuiModule.isEnabled() && SilkClient.mc.currentScreen instanceof ClickGui) {
-                SilkClient.mc.setScreen(null);
-            }
         }
     }
 

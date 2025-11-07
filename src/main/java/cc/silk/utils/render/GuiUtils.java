@@ -63,7 +63,7 @@ public final class GuiUtils {
     private static float elasticEasing(float t) {
         return (float) (Math.pow(2, -10 * t) * Math.sin((t - 0.1) * (2 * Math.PI) / 0.4) + 1);
     }
-
+/*
     public static void drawGradientRect(DrawContext context, int x, int y, int width, int height,
                                         Color topLeft, Color bottomLeft) {
         Matrix4f matrix = context.getMatrices().peek().getPositionMatrix();
@@ -77,6 +77,9 @@ public final class GuiUtils {
         RenderSystem.disableBlend();
     }
 
+ */
+
+    /*
     public static void drawProgressBar(DrawContext context, int x, int y, int width, int height,
                                        float progress, Color backgroundColor, Color progressColor) {
         progress = Math.max(0, Math.min(1, progress));
@@ -92,6 +95,9 @@ public final class GuiUtils {
         RenderUtils.drawSmoothRoundedRect(context, x, y, width, 1, height / 2, highlight.getRGB());
     }
 
+
+     */
+    /*
     public static void drawButton(DrawContext context, int x, int y, int width, int height,
                                   String text, boolean hovered, boolean pressed) {
         Color bgColor = pressed ? Colors.BACKGROUND_LIGHT :
@@ -205,6 +211,8 @@ public final class GuiUtils {
         drawText(context, message, x + 40, y + 32, Colors.TEXT_SECONDARY);
     }
 
+     */
+
     private static Color getNotificationColor(NotificationType type) {
         switch (type) {
             case SUCCESS:
@@ -218,6 +226,7 @@ public final class GuiUtils {
         }
     }
 
+    /*
     public static void drawBorder(DrawContext context, int x, int y, int width, int height,
                                   int radius, int thickness, Color color) {
         RenderUtils.drawSmoothRoundedRect(context, x, y, width, thickness, radius, color.getRGB());
@@ -225,6 +234,8 @@ public final class GuiUtils {
         RenderUtils.drawSmoothRoundedRect(context, x, y, thickness, height, radius, color.getRGB());
         RenderUtils.drawSmoothRoundedRect(context, x + width - thickness, y, thickness, height, radius, color.getRGB());
     }
+
+     */
 
     public static void drawText(DrawContext context, String text, int x, int y, Color color) {
         context.drawText(net.minecraft.client.MinecraftClient.getInstance().textRenderer,
@@ -262,6 +273,7 @@ public final class GuiUtils {
         }
     }
 
+    /*
     public static void drawNotificationIcon(DrawContext context, int x, int y, NotificationType type) {
         Color iconColor = getNotificationColor(type);
 
@@ -282,6 +294,8 @@ public final class GuiUtils {
                 break;
         }
     }
+
+     */
 
     public static int getTextWidth(String text) {
         return net.minecraft.client.MinecraftClient.getInstance().textRenderer.getWidth(text);
@@ -363,6 +377,8 @@ public final class GuiUtils {
         public static final Color ERROR = new Color(244, 67, 54);
         public static final Color INFO = new Color(33, 150, 243);
     }
+/*
+
 
     public static class Layout {
         public static void drawGrid(DrawContext context, int x, int y, int width, int height,
@@ -401,4 +417,6 @@ public final class GuiUtils {
             }
         }
     }
+
+ */
 }

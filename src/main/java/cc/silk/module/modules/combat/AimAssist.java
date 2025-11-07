@@ -7,13 +7,14 @@ import cc.silk.module.modules.misc.Teams;
 import cc.silk.module.setting.BooleanSetting;
 import cc.silk.module.setting.NumberSetting;
 import cc.silk.utils.friend.FriendManager;
+import cc.silk.utils.mc.PlayerUtil;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.AxeItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.SwordItem;
+
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
@@ -202,7 +203,7 @@ public class AimAssist extends Module {
         if (mc.player == null) return false;
         if (mc.player.getMainHandStack().isEmpty()) return false;
         Item heldItem = mc.player.getMainHandStack().getItem();
-        return heldItem instanceof SwordItem || heldItem instanceof AxeItem;
+        return PlayerUtil.isHoldingSword() || heldItem instanceof AxeItem;
     }
 
     @Override

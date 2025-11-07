@@ -8,7 +8,6 @@
     "EntityMixin",
     "ExampleMixin",
     "GameRendererMixin",
-    "HandledScreenMixin",
     "InGameHudMixin",
     "KeyboardMixin",
     "LivingEntityMixin",

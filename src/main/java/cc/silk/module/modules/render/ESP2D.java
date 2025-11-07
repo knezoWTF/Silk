@@ -10,7 +10,9 @@ import cc.silk.module.setting.ModeSetting;
 import cc.silk.module.setting.NumberSetting;
 import cc.silk.utils.render.W2SUtil;
 import cc.silk.utils.render.nanovg.NanoVGRenderer;
+import com.mojang.blaze3d.systems.RenderSystem;
 import meteordevelopment.orbit.EventHandler;
+import net.minecraft.client.gl.RenderPipelines;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.mob.HostileEntity;
@@ -21,6 +23,7 @@ import net.minecraft.util.math.Vec3d;
 import org.joml.Vector4d;
 
 import java.awt.*;
+import java.util.OptionalInt;
 
 public class ESP2D extends Module {
 
@@ -45,13 +48,29 @@ public class ESP2D extends Module {
                                 boxColor, playerColor, passiveColor, hostileColor);
         }
 
+        /*
         @EventHandler
         private void onRender2D(Render2DEvent event) {
                 if (isNull() || mc.world == null || mc.player == null)
                         return;
 
-                com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-                com.mojang.blaze3d.systems.RenderSystem.defaultBlendFunc();
+            var framebufferTexture = mc.getFramebuffer().getColorAttachmentView();
+
+            RenderSystem.assertOnRenderThread();
+            try (var pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+                    () -> "Default Blend Pass",
+                    framebufferTexture,
+                    OptionalInt.empty())) {
+
+                // Use a pipeline that has blending enabled (standard "blit" pipeline works for default alpha blend)
+                pass.setPipeline(RenderPipelines.TRACY_BLIT);
+
+                // Bind the quad vertex buffer for drawing
+                pass.setVertexBuffer(0, RenderSystem.getQuadVertexBuffer());
+
+                // Draw the quad (6 indices for two triangles)
+                pass.drawIndexed(0, 0, 6, 1);
+            }
 
                 NanoVGRenderer.beginFrame();
 
@@ -289,4 +308,6 @@ public class ESP2D extends Module {
                         default -> false;
                 };
         }
+
+         */
 }

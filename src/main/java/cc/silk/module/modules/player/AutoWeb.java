@@ -71,8 +71,8 @@ public final class AutoWeb extends Module {
                 return;
             }
 
-            originalSlot = mc.player.getInventory().selectedSlot;
-            mc.player.getInventory().selectedSlot = webSlot;
+            originalSlot = mc.player.getInventory().getSelectedSlot();
+            mc.player.getInventory().setSelectedSlot(webSlot);
             hasSwitchedToWeb = true;
             clickTimer.reset();
             return;
@@ -104,7 +104,7 @@ public final class AutoWeb extends Module {
         if (!isActive) return;
 
         if (autoSwitch.getValue() && originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
         }
 
         isActive = false;

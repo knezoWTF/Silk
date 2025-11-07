@@ -1,7 +1,6 @@
 package cc.silk.utils.render;
 
 import cc.silk.SilkClient;
-import cc.silk.utils.render.font.fonts.FontRenderer;
 import com.mojang.blaze3d.systems.RenderSystem;
 import lombok.experimental.UtilityClass;
 import net.minecraft.client.gui.DrawContext;
@@ -26,7 +25,7 @@ public final class RenderUtils {
         // Projection reset handled by Minecraft; keep flag only
         rendering3D = true;
     }
-
+    /*
     public static void renderOutline(MatrixStack matrices, Box box, Color color) {
         Matrix4f matrix = matrices.peek().getPositionMatrix();
         BufferBuilder buffer = Tessellator.getInstance().begin(VertexFormat.DrawMode.DEBUG_LINES, VertexFormats.POSITION_COLOR);
@@ -491,4 +490,6 @@ public final class RenderUtils {
             fontRenderer.drawString(matrices, text, x + offsetX, y + offsetY, new Color(glowColor, true));
         }
     }
+
+     */
 }

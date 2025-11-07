@@ -1,6 +1,5 @@
 package cc.silk.utils.render;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.render.*;
@@ -14,7 +13,7 @@ import org.lwjgl.opengl.GL11;
 public final class TextureRenderer {
     private TextureRenderer() {
     }
-
+/*
     public static void enableLinearFiltering() {
         RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MIN_FILTER, GL11.GL_LINEAR);
         RenderSystem.texParameter(GL11.GL_TEXTURE_2D, GL11.GL_TEXTURE_MAG_FILTER, GL11.GL_LINEAR);
@@ -139,4 +138,6 @@ public final class TextureRenderer {
 
         matrices.pop();
     }
+
+ */
 }

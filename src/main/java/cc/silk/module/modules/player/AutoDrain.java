@@ -41,7 +41,7 @@ public final class AutoDrain extends Module {
 
         if (pendingSwitchBack) {
             if (switchBackDelayMs.getValueInt() <= 0 || switchBackTimer.hasElapsedTime(switchBackDelayMs.getValueInt())) {
-                if (originalSlot != -1) mc.player.getInventory().selectedSlot = originalSlot;
+                if (originalSlot != -1) mc.player.getInventory().setSelectedSlot(originalSlot);
                 originalSlot = -1;
                 pendingSwitchBack = false;
             }
@@ -59,8 +59,8 @@ public final class AutoDrain extends Module {
         int emptyBucketSlot = findEmptyBucketInHotbar();
         if (emptyBucketSlot == -1) return;
 
-        originalSlot = mc.player.getInventory().selectedSlot;
-        mc.player.getInventory().selectedSlot = emptyBucketSlot;
+        originalSlot = mc.player.getInventory().getSelectedSlot();
+        mc.player.getInventory().setSelectedSlot(emptyBucketSlot);
         ((MinecraftClientAccessor) mc).invokeDoItemUse();
         pendingSwitchBack = true;
         switchBackTimer.reset();
@@ -117,7 +117,7 @@ public final class AutoDrain extends Module {
     public void onDisable() {
         super.onDisable();
         if (pendingSwitchBack && originalSlot != -1 && mc.player != null) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
         }
         originalSlot = -1;
         pendingSwitchBack = false;

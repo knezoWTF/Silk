@@ -125,13 +125,13 @@ public class StunCob extends Module {
         int cobwebSlot = getCobwebSlot();
         if (cobwebSlot == -1) return;
         
-        int originalSlot = mc.player.getInventory().selectedSlot;
-        mc.player.getInventory().selectedSlot = cobwebSlot;
+        int originalSlot = mc.player.getInventory().getSelectedSlot();
+        mc.player.getInventory().setSelectedSlot(cobwebSlot);
         
         mc.interactionManager.interactBlock(mc.player, Hand.MAIN_HAND, 
             new BlockHitResult(pos, Direction.UP, blockPos, false));
         
-        mc.player.getInventory().selectedSlot = originalSlot;
+        mc.player.getInventory().setSelectedSlot(originalSlot);
     }
     
     private int getCobwebSlot() {

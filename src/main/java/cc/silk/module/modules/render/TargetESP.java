@@ -1,6 +1,5 @@
 package cc.silk.module.modules.render;
 
-import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
 import cc.silk.event.impl.render.Render3DEvent;
 import cc.silk.module.Category;
@@ -9,7 +8,6 @@ import cc.silk.module.setting.ColorSetting;
 import cc.silk.module.setting.ModeSetting;
 import cc.silk.module.setting.NumberSetting;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.gl.ShaderProgramKeys;
 import net.minecraft.client.render.*;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.entity.LivingEntity;
@@ -41,7 +39,7 @@ public final class TargetESP extends Module {
         addSettings(targets, layers, orbsPerLayer, orbSize, speed, heightOffset, colorMode, color,
                 gradientColor1, gradientColor2);
     }
-
+/*
     @EventHandler
     private void onRender3D(Render3DEvent e) {
         if (isNull())
@@ -157,7 +155,7 @@ public final class TargetESP extends Module {
             return entity instanceof PlayerEntity;
         return entity instanceof LivingEntity;
     }
-
+*/
 }
 
 

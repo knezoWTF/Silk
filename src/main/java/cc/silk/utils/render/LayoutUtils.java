@@ -10,6 +10,7 @@ import java.util.List;
 @UtilityClass
 public final class LayoutUtils {
 
+    /*
     public static void drawLayoutBounds(DrawContext context, FlexContainer container) {
         for (FlexItem item : container.items) {
             GuiUtils.drawBorder(context, item.getX(), item.getY(), item.getWidth(), item.getHeight(),
@@ -23,6 +24,8 @@ public final class LayoutUtils {
                     0, 1, new Color(0, 255, 0, 100));
         }
     }
+
+     */
 
     public static class FlexContainer {
         private final List<FlexItem> items = new ArrayList<>();

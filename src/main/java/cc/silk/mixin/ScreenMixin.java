@@ -1,8 +1,6 @@
 package cc.silk.mixin;
 
-import cc.silk.gui.ClickGui;
 import cc.silk.gui.newgui.NewClickGUI;
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -24,15 +22,11 @@ public abstract class ScreenMixin {
     private void renderBackgroundInject(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (client == null) return;
         Screen currentScreen = client.currentScreen;
-        if (currentScreen instanceof ClickGui) {
-            ci.cancel();
-            return;
-        }
         if (currentScreen instanceof NewClickGUI && !cc.silk.module.modules.client.ClientSettingsModule.isGuiBlurEnabled()) {
             ci.cancel();
         }
     }
-
+/*
     @Inject(method = "render", at = @At("TAIL"))
     private void onRenderTail(DrawContext context, int mouseX, int mouseY, float delta, CallbackInfo ci) {
         if (client == null) return;
@@ -50,4 +44,5 @@ public abstract class ScreenMixin {
             RenderSystem.depthMask(true);
         }
     }
+ */
 }

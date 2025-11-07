@@ -32,6 +32,7 @@ public final class ArrowESP extends Module {
         super("Arrow ESP", "Displays arrows pointing to players", -1, Category.RENDER);
         addSettings(showSelf, range, size, offset, color);
     }
+    /*
 
     @EventHandler
     private void onRender2D(Render2DEvent event) {
@@ -105,4 +106,6 @@ public final class ArrowESP extends Module {
         if (player == mc.player && !showSelf.getValue()) return false;
         return !player.isSpectator();
     }
+
+     */
 }

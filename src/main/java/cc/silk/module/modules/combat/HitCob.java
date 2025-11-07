@@ -22,7 +22,7 @@ public class HitCob extends Module {
     public HitCob() {
         super("Hit Cob", "Places cobweb at player feet when you hit them (DO NOT USE ITS BEING TESTED)", Category.COMBAT);
     }
-
+/*
     @EventHandler
     private void onAttack(AttackEvent event) {
         if (isNull() || !(event.getTarget() instanceof PlayerEntity target)) return;
@@ -110,5 +110,7 @@ public class HitCob extends Module {
         float pitch = (float) -Math.toDegrees(Math.atan2(diff.y, distance));
         return new float[]{MathHelper.wrapDegrees(yaw), MathHelper.clamp(pitch, -89.0f, 89.0f)};
     }
+
+ */
 }
 

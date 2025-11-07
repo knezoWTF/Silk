@@ -366,7 +366,7 @@ public class CategoryPanel {
         float transformedWidth = width * scale;
         float transformedHeight = totalHeight * scale;
         
-        GuiGlowHelper.drawGuiGlow(context, transformedX, transformedY, transformedWidth, transformedHeight, CORNER_RADIUS * scale);
+       // GuiGlowHelper.drawGuiGlow(context, transformedX, transformedY, transformedWidth, transformedHeight, CORNER_RADIUS * scale);
     }
     
     public void renderSettingsPanelGlow(DrawContext context, float alpha) {

@@ -7,8 +7,8 @@ import cc.silk.module.Module;
 import cc.silk.module.setting.KeybindSetting;
 import cc.silk.module.setting.NumberSetting;
 import cc.silk.utils.keybinding.KeyUtils;
+import cc.silk.utils.mc.InventoryUtil;
 import meteordevelopment.orbit.EventHandler;
-import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.item.Items;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
@@ -34,24 +34,16 @@ public final class KeyLava extends Module {
 
     @EventHandler
     private void onTickEvent(TickEvent event) {
-        if (isNull() || !isEnabled())
-            return;
-        if (mc.currentScreen != null)
-            return;
+        if (isNull() || !isEnabled() || mc.currentScreen != null) return;
 
         boolean currentKeyState = KeyUtils.isKeyPressed(lavaKeybind.getKeyCode());
 
-        if (currentKeyState && !keyPressed) {
-            startLavaPlace();
-        } else if (!currentKeyState && keyPressed) {
-            resetState();
-        }
+        if (currentKeyState && !keyPressed) startLavaPlace();
+        else if (!currentKeyState && keyPressed) resetState();
 
         keyPressed = currentKeyState;
 
-        if (keyPressed && !cycleComplete) {
-            processLavaCycle();
-        }
+        if (keyPressed && !cycleComplete) processLavaCycle();
 
         if (pendingRestoreSlot) {
             if (pendingRestoreTicksLeft <= 0) {
@@ -64,15 +56,13 @@ public final class KeyLava extends Module {
     }
 
     private void startLavaPlace() {
-        originalSlot = mc.player.getInventory().selectedSlot;
+        originalSlot = mc.player.getInventory().getSelectedSlot();
         tickCounter = 0;
         cycleComplete = false;
     }
 
     private void resetState() {
-        if (originalSlot != -1 && !pendingRestoreSlot) {
-            mc.player.getInventory().selectedSlot = originalSlot;
-        }
+        if (originalSlot != -1 && !pendingRestoreSlot) mc.player.getInventory().setSelectedSlot(originalSlot);
         originalSlot = -1;
         tickCounter = 0;
         cycleComplete = false;
@@ -81,17 +71,14 @@ public final class KeyLava extends Module {
     }
 
     private void processLavaCycle() {
-        if (!(mc.crosshairTarget instanceof BlockHitResult blockHit))
-            return;
-
+        if (!(mc.crosshairTarget instanceof BlockHitResult blockHit)) return;
         BlockPos targetBlock = blockHit.getBlockPos();
-        var blockState = mc.world.getBlockState(targetBlock);
 
-        if (blockState.isAir())
-            return;
+        if (mc.world.getBlockState(targetBlock).isAir()) return;
 
         if (tickCounter == 0) {
-            if (swapToItem(Items.LAVA_BUCKET)) {
+            if (InventoryUtil.hasItem(Items.LAVA_BUCKET)) {
+                InventoryUtil.swapToSlot(Items.LAVA_BUCKET);
                 ((MinecraftClientAccessor) mc).invokeDoItemUse();
                 tickCounter++;
             }
@@ -109,21 +96,8 @@ public final class KeyLava extends Module {
         }
     }
 
-    private boolean swapToItem(net.minecraft.item.Item item) {
-        for (int i = 0; i < 9; i++) {
-            var stack = mc.player.getInventory().getStack(i);
-            if (!stack.isEmpty() && stack.getItem() == item) {
-                mc.player.getInventory().selectedSlot = i;
-                return true;
-            }
-        }
-        return false;
-    }
-
     private void restoreOriginalSlot() {
-        if (originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
-        }
+        if (originalSlot != -1) mc.player.getInventory().setSelectedSlot(originalSlot);
     }
 
     @Override

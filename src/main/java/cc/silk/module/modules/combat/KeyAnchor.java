@@ -8,16 +8,17 @@ import cc.silk.module.setting.KeybindSetting;
 import cc.silk.module.setting.NumberSetting;
 import cc.silk.utils.keybinding.KeyUtils;
 import cc.silk.utils.math.TimerUtil;
+import cc.silk.utils.mc.InventoryUtil;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.block.Blocks;
 import net.minecraft.block.RespawnAnchorBlock;
 import net.minecraft.item.Items;
-import net.minecraft.item.SwordItem;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.util.math.Vec3d;
 import org.lwjgl.glfw.GLFW;
 
+// gpt told me abt silent hand swap
 public final class KeyAnchor extends Module {
 
     private final KeybindSetting anchorKeybind = new KeybindSetting("Anchor Key", GLFW.GLFW_KEY_X, false);
@@ -40,18 +41,13 @@ public final class KeyAnchor extends Module {
 
     @EventHandler
     private void onTickEvent(TickEvent event) {
-        if (isNull() || !isEnabled()) return;
-        if (mc.currentScreen != null) return;
+        if (isNull() || !isEnabled() || mc.currentScreen != null) return;
 
         boolean currentKeyState = KeyUtils.isKeyPressed(anchorKeybind.getKeyCode());
 
-        if (currentKeyState && !keyPressed) {
-            startAnchorPvP();
-        } else if (!currentKeyState && keyPressed) {
-            stopAnchorPvP();
-        } else if (!currentKeyState) {
-            hasPlacedThisCycle = false;
-        }
+        if (currentKeyState && !keyPressed) startAnchorPvP();
+        else if (!currentKeyState && keyPressed) stopAnchorPvP();
+        else if (!currentKeyState) hasPlacedThisCycle = false;
 
         keyPressed = currentKeyState;
 
@@ -64,27 +60,21 @@ public final class KeyAnchor extends Module {
             if (pendingRestoreTicksLeft <= 0) {
                 restoreOriginalSlot();
                 pendingRestoreSlot = false;
-            } else {
-                pendingRestoreTicksLeft--;
-            }
+            } else pendingRestoreTicksLeft--;
         }
     }
 
     private void startAnchorPvP() {
         if (isActive) return;
-
         isActive = true;
-        originalSlot = mc.player.getInventory().selectedSlot;
+        originalSlot = mc.player.getInventory().getSelectedSlot();
         hasPlacedThisCycle = false;
         timer.reset();
     }
 
     private void stopAnchorPvP() {
         if (!isActive) return;
-
-        if (originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
-        }
+        restoreOriginalSlot();
         isActive = false;
         originalSlot = -1;
         pendingRestoreSlot = false;
@@ -102,13 +92,14 @@ public final class KeyAnchor extends Module {
         if (blockState.getBlock() == Blocks.RESPAWN_ANCHOR) {
             int charges = blockState.get(RespawnAnchorBlock.CHARGES);
             if (charges > 0) {
-                if (swapToItem(Items.TOTEM_OF_UNDYING) || swapToSword()) {
-                    ((MinecraftClientAccessor) mc).invokeDoItemUse();
-                    scheduleRestoreOriginalSlot();
-                    hasPlacedThisCycle = true;
-                }
+                if (InventoryUtil.hasItem(Items.TOTEM_OF_UNDYING)) InventoryUtil.swapToSlot(Items.TOTEM_OF_UNDYING);
+                else InventoryUtil.swapToSword();
+                ((MinecraftClientAccessor) mc).invokeDoItemUse();
+                scheduleRestoreOriginalSlot();
+                hasPlacedThisCycle = true;
             } else {
-                if (swapToItem(Items.GLOWSTONE)) {
+                if (InventoryUtil.hasItem(Items.GLOWSTONE)) {
+                    InventoryUtil.swapToSlot(Items.GLOWSTONE);
                     ((MinecraftClientAccessor) mc).invokeDoItemUse();
                     hasPlacedThisCycle = true;
                 }
@@ -118,14 +109,13 @@ public final class KeyAnchor extends Module {
 
         BlockPos placementPos = targetBlock.offset(blockHit.getSide());
         if (isValidAnchorPosition(placementPos) && !hasPlacedThisCycle) {
-            if (swapToItem(Items.RESPAWN_ANCHOR)) {
-                hasPlacedThisCycle = true;
+            if (InventoryUtil.hasItem(Items.RESPAWN_ANCHOR)) {
+                InventoryUtil.swapToSlot(Items.RESPAWN_ANCHOR);
                 ((MinecraftClientAccessor) mc).invokeDoItemUse();
-
+                hasPlacedThisCycle = true;
             }
         }
     }
-
 
     private boolean isValidAnchorPosition(BlockPos pos) {
         if (mc.world == null || mc.player == null) return false;
@@ -136,31 +126,10 @@ public final class KeyAnchor extends Module {
         return !pos.equals(playerPos) && !pos.equals(playerPos.up());
     }
 
-    private boolean swapToItem(net.minecraft.item.Item item) {
-        for (int i = 0; i < 9; i++) {
-            var stack = mc.player.getInventory().getStack(i);
-            if (!stack.isEmpty() && stack.getItem() == item) {
-                mc.player.getInventory().selectedSlot = i;
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean swapToSword() {
-        for (int i = 0; i < 9; i++) {
-            var stack = mc.player.getInventory().getStack(i);
-            if (!stack.isEmpty() && stack.getItem() instanceof SwordItem) {
-                mc.player.getInventory().selectedSlot = i;
-                return true;
-            }
-        }
-        return false;
-    }
-
     private void restoreOriginalSlot() {
         if (originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
+            originalSlot = -1;
         }
     }
 

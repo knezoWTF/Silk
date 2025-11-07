@@ -1,6 +1,5 @@
 package cc.silk.module.modules.combat;
 
-import cc.silk.event.impl.player.AttackEvent;
 import cc.silk.event.impl.player.DoAttackEvent;
 import cc.silk.module.Category;
 import cc.silk.module.Module;
@@ -9,9 +8,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.MiningToolItem;
-import net.minecraft.item.SwordItem;
+import net.minecraft.registry.tag.ItemTags;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 
@@ -23,9 +20,7 @@ public final class CrystalOptimizer extends Module {
 
     @EventHandler
     private void onAttackEvent(DoAttackEvent event) {
-        if (isNull()) return;
-        if (mc.crosshairTarget == null) return;
-
+        if (isNull() || mc.crosshairTarget == null) return;
         if (mc.crosshairTarget.getType() != HitResult.Type.ENTITY) return;
         if (!(mc.crosshairTarget instanceof EntityHitResult hit)) return;
 
@@ -34,17 +29,20 @@ public final class CrystalOptimizer extends Module {
 
         StatusEffectInstance weakness = mc.player.getStatusEffect(StatusEffects.WEAKNESS);
         StatusEffectInstance strength = mc.player.getStatusEffect(StatusEffects.STRENGTH);
-        ItemStack mainHand = mc.player.getMainHandStack();
 
         boolean canAttack =
                 (weakness == null)
                         || (strength != null && strength.getAmplifier() > weakness.getAmplifier())
-                        || (mainHand.getItem() instanceof MiningToolItem)
-                        || (mainHand.getItem() instanceof SwordItem);
+                        || mc.player.getMainHandStack().isIn(ItemTags.SWORDS)
+                        || mc.player.getMainHandStack().isIn(ItemTags.PICKAXES)
+                        || mc.player.getMainHandStack().isIn(ItemTags.AXES)
+                        || mc.player.getMainHandStack().isIn(ItemTags.SHOVELS);
 
         if (!canAttack) return;
 
-        crystal.setRemoved(Entity.RemovalReason.KILLED);
-        crystal.onRemoved();
+        // Fast client-side removal
+        crystal.setRemoved(Entity.RemovalReason.KILLED); // marks the entity as removed
+        crystal.onRemoved(); // triggers removal logic (particles, sounds)
+        mc.world.removeEntity(crystal.getId(), Entity.RemovalReason.KILLED); // forcibly remove from world
     }
 }

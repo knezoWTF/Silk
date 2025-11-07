@@ -4,6 +4,7 @@ import cc.silk.utils.IMinecraft;
 import lombok.experimental.UtilityClass;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.registry.tag.ItemTags;
 
 import java.util.Objects;
 
@@ -16,7 +17,7 @@ public final class InventoryUtil implements IMinecraft {
 
             if (stack.isEmpty()) continue;
             if (stack.getItem().equals(item)) {
-                mc.player.getInventory().selectedSlot = i;
+                mc.player.getInventory().setSelectedSlot(i);
                 return;
             }
         }
@@ -46,11 +47,20 @@ public final class InventoryUtil implements IMinecraft {
         for (byte i = 0; i < Objects.requireNonNull(mc.player).getInventory().size(); i++) {
             ItemStack stack = mc.player.getInventory().getStack(i);
             if (weaponClass.isInstance(stack.getItem())) {
-                mc.player.getInventory().selectedSlot = i;
+                mc.player.getInventory().setSelectedSlot(i);
                 break;
             }
         }
     }
+    public static void swapToSword() {
 
+        for (int i = 0; i < Objects.requireNonNull(mc.player.getInventory()).size(); i++) {
+            ItemStack stack = mc.player.getInventory().getStack(i);
+            if (stack.isIn(ItemTags.SWORDS)) {
+                mc.player.getInventory().setSelectedSlot(i);
+                break;
+            }
+        }
+    }
 }
 

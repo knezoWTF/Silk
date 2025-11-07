@@ -130,8 +130,8 @@ public final class AutoFirework extends Module {
         if (fireworkSlot == -1)
             return;
 
-        originalSlot = mc.player.getInventory().selectedSlot;
-        mc.player.getInventory().selectedSlot = fireworkSlot;
+        originalSlot = mc.player.getInventory().getSelectedSlot();
+        mc.player.getInventory().setSelectedSlot(fireworkSlot);
 
         ((MinecraftClientAccessor) mc).invokeDoItemUse();
 
@@ -140,14 +140,14 @@ public final class AutoFirework extends Module {
                 pendingSwitchBack = true;
                 switchBackTimer.reset();
             } else {
-                mc.player.getInventory().selectedSlot = originalSlot;
+                mc.player.getInventory().setSelectedSlot(originalSlot);
             }
         }
     }
 
     private void performSwitchBack() {
         if (originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
         }
         pendingSwitchBack = false;
         originalSlot = -1;

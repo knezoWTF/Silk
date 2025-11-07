@@ -43,9 +43,10 @@ public class NanoVGFrameManager {
         }
 
         try {
-            RenderSystem.assertOnRenderThreadOrInit();
+            RenderSystem.assertOnRenderThread();
 
-            mc.getFramebuffer().beginWrite(true);
+            mc.getFramebuffer().blitToScreen();
+
 
             savedVAO = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
             savedArrayBuffer = GL11.glGetInteger(GL15.GL_ARRAY_BUFFER_BINDING);
@@ -94,7 +95,8 @@ public class NanoVGFrameManager {
 
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc != null && mc.getFramebuffer() != null) {
-            mc.getFramebuffer().beginWrite(true);
+            mc.getFramebuffer().blitToScreen();
+
         }
 
         GL11.glEnable(GL11.GL_DEPTH_TEST);

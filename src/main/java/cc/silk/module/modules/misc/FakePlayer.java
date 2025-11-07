@@ -14,6 +14,7 @@ import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.Registries;
 import net.minecraft.sound.SoundEvents;
 
 import java.util.UUID;
@@ -116,7 +117,7 @@ public class FakePlayer extends Module {
             double offsetX = (Math.random() - 0.5) * 0.5;
             double offsetY = Math.random() * 1.8;
             double offsetZ = (Math.random() - 0.5) * 0.5;
-            mc.world.addParticle(ParticleTypes.DAMAGE_INDICATOR,
+            mc.world.addParticleClient(ParticleTypes.DAMAGE_INDICATOR,
                     fakePlayer.getX() + offsetX,
                     fakePlayer.getY() + offsetY,
                     fakePlayer.getZ() + offsetZ,
@@ -127,7 +128,7 @@ public class FakePlayer extends Module {
                 double offsetX = (Math.random() - 0.5) * 0.8;
                 double offsetY = Math.random() * 1.8;
                 double offsetZ = (Math.random() - 0.5) * 0.8;
-                mc.world.addParticle(ParticleTypes.CRIT,
+                mc.world.addParticleClient(ParticleTypes.CRIT,
                         fakePlayer.getX() + offsetX,
                         fakePlayer.getY() + offsetY,
                         fakePlayer.getZ() + offsetZ,
@@ -167,14 +168,21 @@ public class FakePlayer extends Module {
             return;
         fakePlayer.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 100, 1));
         fakePlayer.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 800, 1));
-        mc.world.playSound(fakePlayer.getX(), fakePlayer.getY(), fakePlayer.getZ(),
-                SoundEvents.ITEM_TOTEM_USE, fakePlayer.getSoundCategory(),
-                1.0f, 1.0f, false);
+        mc.world.playSound(
+                null,
+                fakePlayer.getX(), fakePlayer.getY(), fakePlayer.getZ(),
+                Registries.SOUND_EVENT.getEntry(SoundEvents.ITEM_TOTEM_USE), // RegistryEntry<SoundEvent>
+                fakePlayer.getSoundCategory(),
+                1.0f,
+                1.0f,
+                mc.world.random.nextLong()
+        );
+
         for (int i = 0; i < 30; i++) {
             double offsetX = (mc.world.random.nextDouble() - 0.5) * 2.0;
             double offsetY = mc.world.random.nextDouble() * 2.0;
             double offsetZ = (mc.world.random.nextDouble() - 0.5) * 2.0;
-            mc.world.addParticle(ParticleTypes.TOTEM_OF_UNDYING,
+            mc.world.addParticleClient(ParticleTypes.TOTEM_OF_UNDYING,
                     fakePlayer.getX() + offsetX,
                     fakePlayer.getY() + offsetY,
                     fakePlayer.getZ() + offsetZ,

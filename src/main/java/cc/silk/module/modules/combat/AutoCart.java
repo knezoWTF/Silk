@@ -69,7 +69,7 @@ public final class AutoCart extends Module {
         this.targetPos = targetPos;
         isActive = true;
         tickCounter = 0;
-        originalSlot = mc.player.getInventory().selectedSlot;
+        originalSlot = mc.player.getInventory().getSelectedSlot();
     }
 
 
@@ -77,7 +77,7 @@ public final class AutoCart extends Module {
         if (!isActive) return;
 
         if (autoSwitch.getValue() && originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
         }
 
         resetState();
@@ -98,7 +98,7 @@ public final class AutoCart extends Module {
         int railSlot = findAnyRailInHotbar();
         if (railSlot == -1) return;
 
-        mc.player.getInventory().selectedSlot = railSlot;
+        mc.player.getInventory().setSelectedSlot(railSlot);
         ((MinecraftClientAccessor) mc).invokeDoItemUse();
         hasRail = true;
     }
@@ -112,7 +112,7 @@ public final class AutoCart extends Module {
         int tntCartSlot = findItemInHotbar();
         if (tntCartSlot == -1) return;
 
-        mc.player.getInventory().selectedSlot = tntCartSlot;
+        mc.player.getInventory().setSelectedSlot(tntCartSlot);
         ((MinecraftClientAccessor) mc).invokeDoItemUse();
         hasTntCart = true;
     }

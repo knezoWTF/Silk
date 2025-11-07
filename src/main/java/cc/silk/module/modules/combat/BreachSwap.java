@@ -45,10 +45,10 @@ public final class BreachSwap extends Module {
         if (maceSlot == -1) return;
 
         if (originalSlot == -1) {
-            originalSlot = mc.player.getInventory().selectedSlot;
+            originalSlot = mc.player.getInventory().getSelectedSlot();
         }
 
-        mc.player.getInventory().selectedSlot = maceSlot;
+        mc.player.getInventory().setSelectedSlot(maceSlot);
 
         isSwappingAttack = true;
         ((MinecraftClientAccessor) mc).invokeDoAttack();
@@ -65,7 +65,7 @@ public final class BreachSwap extends Module {
 
         if (shouldSwitchBack && System.currentTimeMillis() - switchTime >= switchDelay.getValue()) {
             if (originalSlot != -1) {
-                mc.player.getInventory().selectedSlot = originalSlot;
+                mc.player.getInventory().setSelectedSlot(originalSlot);
                 originalSlot = -1;
             }
             shouldSwitchBack = false;
@@ -76,8 +76,8 @@ public final class BreachSwap extends Module {
             if (hitResult instanceof EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity) {
                 int maceSlot = findBreachMaceSlot();
                 if (maceSlot != -1) {
-                    originalSlot = mc.player.getInventory().selectedSlot;
-                    mc.player.getInventory().selectedSlot = maceSlot;
+                    originalSlot = mc.player.getInventory().getSelectedSlot();
+                    mc.player.getInventory().setSelectedSlot(maceSlot);
 
                     ((MinecraftClientAccessor) mc).invokeDoAttack();
 
@@ -107,7 +107,7 @@ public final class BreachSwap extends Module {
     @Override
     public void onDisable() {
         if (originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
             originalSlot = -1;
         }
         shouldSwitchBack = false;

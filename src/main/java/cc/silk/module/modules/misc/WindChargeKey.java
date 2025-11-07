@@ -42,7 +42,7 @@ public final class WindChargeKey extends Module {
         }
 
         if (needsSwitchBack && switchTimer.hasElapsedTime(switchDelay.getValueInt())) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
             needsSwitchBack = false;
             originalSlot = -1;
         }
@@ -62,8 +62,8 @@ public final class WindChargeKey extends Module {
             mc.player.jump();
         }
 
-        originalSlot = mc.player.getInventory().selectedSlot;
-        mc.player.getInventory().selectedSlot = windChargeSlot;
+        originalSlot = mc.player.getInventory().getSelectedSlot();
+        mc.player.getInventory().setSelectedSlot(windChargeSlot);
         ((MinecraftClientAccessor) mc).invokeDoItemUse();
         needsSwitchBack = true;
         switchTimer.reset();

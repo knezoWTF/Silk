@@ -40,7 +40,7 @@ public final class PearlKey extends Module {
         }
 
         if (needsSwitchBack && switchTimer.hasElapsedTime(switchDelay.getValueInt())) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
             needsSwitchBack = false;
             originalSlot = -1;
         }
@@ -56,8 +56,8 @@ public final class PearlKey extends Module {
             return;
         }
 
-        originalSlot = mc.player.getInventory().selectedSlot;
-        mc.player.getInventory().selectedSlot = pearlSlot;
+        originalSlot = mc.player.getInventory().getSelectedSlot();
+        mc.player.getInventory().setSelectedSlot(pearlSlot);
 
         if (mc.interactionManager != null) {
             mc.interactionManager.interactItem(mc.player, Hand.MAIN_HAND);

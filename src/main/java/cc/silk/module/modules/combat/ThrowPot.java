@@ -75,7 +75,7 @@ public final class ThrowPot extends Module {
         findPotionSlots();
         if (potionSlots.isEmpty()) return;
 
-        if (originalSlot == -1) originalSlot = mc.player.getInventory().selectedSlot;
+        if (originalSlot == -1) originalSlot = mc.player.getInventory().getSelectedSlot();
         if (lookDown.getValue()) {
             originalPitch = mc.player.getPitch();
             mc.player.setPitch(89.9f);
@@ -89,7 +89,7 @@ public final class ThrowPot extends Module {
 
     private void throwNextPotion() {
         int slot = potionSlots.get(potsThrown % potionSlots.size());
-        mc.player.getInventory().selectedSlot = slot;
+        mc.player.getInventory().setSelectedSlot(slot);
         ((MinecraftClientAccessor) mc).invokeDoItemUse();
         potsThrown++;
         potTimer.reset();
@@ -97,7 +97,7 @@ public final class ThrowPot extends Module {
 
     private void finishThrow() {
         if (autoSwitch.getValue() && originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
         }
         if (lookDown.getValue()) {
             mc.player.setPitch(originalPitch);
@@ -148,7 +148,7 @@ public final class ThrowPot extends Module {
     @Override
     public void onDisable() {
         if (autoSwitch.getValue() && originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
         }
         if (lookDown.getValue()) {
             mc.player.setPitch(originalPitch);

@@ -392,7 +392,7 @@ public class ConfigPanel {
         float transformedWidth = width * scale;
         float transformedHeight = totalHeight * scale;
         
-        GuiGlowHelper.drawGuiGlow(context, transformedX, transformedY, transformedWidth, transformedHeight, CORNER_RADIUS * scale);
+      //  GuiGlowHelper.drawGuiGlow(context, transformedX, transformedY, transformedWidth, transformedHeight, CORNER_RADIUS * scale);
     }
     
     private static class ConfigEntry {

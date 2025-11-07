@@ -10,6 +10,7 @@ import org.lwjgl.opengl.GL30;
 import java.awt.*;
 
 public class RoundedRectRenderer {
+    /*
     private static final String SHADER_NAME = "rounded_rect";
     private static int vao = -1;
     private static int vbo = -1;
@@ -100,4 +101,6 @@ public class RoundedRectRenderer {
         }
         initialized = false;
     }
+
+     */
 }

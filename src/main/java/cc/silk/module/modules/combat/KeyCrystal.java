@@ -1,6 +1,5 @@
 package cc.silk.module.modules.combat;
 
-import cc.silk.event.impl.player.ItemUseEvent;
 import cc.silk.event.impl.player.TickEvent;
 import cc.silk.mixin.MinecraftClientAccessor;
 import cc.silk.module.Category;
@@ -17,9 +16,7 @@ import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.decoration.EndCrystalEntity;
 import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.Item;
 import net.minecraft.item.Items;
-import net.minecraft.item.SwordItem;
 import net.minecraft.util.hit.BlockHitResult;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
@@ -73,6 +70,7 @@ public final class KeyCrystal extends Module {
     private void onTickEvent(TickEvent event) {
         if (isNull() || mc.currentScreen != null) return;
 
+        // Ensure min < max
         if (minBreakDelay.getValueFloat() >= maxBreakDelay.getValueFloat())
             minBreakDelay.setValue(maxBreakDelay.getValueFloat() - 1);
         if (minPlaceDelay.getValueFloat() >= maxPlaceDelay.getValueFloat())
@@ -91,14 +89,14 @@ public final class KeyCrystal extends Module {
     private void startCrystalPvP() {
         if (isActive) return;
         isActive = true;
-        originalSlot = mc.player.getInventory().selectedSlot;
+        originalSlot = mc.player.getInventory().getSelectedSlot();
         hasPlacedObsidian = false;
         resetDelays();
     }
 
     private void stopCrystalPvP() {
         if (!isActive) return;
-        if (originalSlot != -1) mc.player.getInventory().selectedSlot = originalSlot;
+        if (originalSlot != -1) InventoryUtil.swapToSlot(mc.player.getInventory().getStack(originalSlot).getItem());
         isActive = false;
         originalSlot = -1;
         hasPlacedObsidian = false;
@@ -114,14 +112,8 @@ public final class KeyCrystal extends Module {
         int minPlace = minPlaceDelay.getValueInt();
         int maxPlace = maxPlaceDelay.getValueInt();
 
-        if (minBreak >= maxBreak) {
-            maxBreak = minBreak + 1;
-            maxBreakDelay.setValue(maxBreak);
-        }
-        if (minPlace >= maxPlace) {
-            maxPlace = minPlace + 1;
-            maxPlaceDelay.setValue(maxPlace);
-        }
+        if (minBreak >= maxBreak) maxBreak = minBreak + 1;
+        if (minPlace >= maxPlace) maxPlace = minPlace + 1;
 
         currentBreakDelay = minBreak + random.nextInt(maxBreak - minBreak);
         currentPlaceDelay = minPlace + random.nextInt(maxPlace - minPlace);
@@ -133,17 +125,15 @@ public final class KeyCrystal extends Module {
 
         int randomInt = random.nextInt(100) + 1;
 
+        // Break crystals
         if (mc.crosshairTarget instanceof EntityHitResult entityHit && breakTimer.hasElapsedTime(currentBreakDelay)) {
             if (entityHit.getEntity() instanceof EndCrystalEntity crystal && randomInt <= breakChance.getValueInt()) {
                 if (mc.player.getPos().distanceTo(crystal.getPos()) <= 6.0) {
                     if (antiWeakness.getValue() &&
                             mc.player.hasStatusEffect(StatusEffects.WEAKNESS)) {
-                        InventoryUtil.swapToWeapon(SwordItem.class);
+                        InventoryUtil.swapToSword();
                     }
-
                     ((MinecraftClientAccessor) mc).invokeDoAttack();
-
-
                     breakTimer.reset();
                     currentBreakDelay = random.nextLong(minBreakDelay.getValueInt(), maxBreakDelay.getValueInt());
                 }
@@ -151,14 +141,14 @@ public final class KeyCrystal extends Module {
             }
         }
 
-
+        // Place crystals or obsidian
         if (mc.crosshairTarget instanceof BlockHitResult blockHit && placeTimer.hasElapsedTime(currentPlaceDelay)) {
             BlockPos targetBlock = blockHit.getBlockPos();
             BlockPos placementPos = targetBlock.offset(blockHit.getSide());
 
             if (isObsidianOrBedrock(targetBlock) && isValidCrystalPosition(placementPos)
                     && randomInt <= placeChance.getValueInt()) {
-                if (hasItemInHotbar(Items.END_CRYSTAL)) {
+                if (InventoryUtil.hasItem(Items.END_CRYSTAL)) {
                     InventoryUtil.swapToSlot(Items.END_CRYSTAL);
                     ((MinecraftClientAccessor) mc).invokeDoItemUse();
                     placeTimer.reset();
@@ -167,7 +157,7 @@ public final class KeyCrystal extends Module {
             } else if (isValidPosition(placementPos) && !hasPlacedObsidian) {
                 BlockPos below = placementPos.down();
                 if (!mc.world.getBlockState(below).isAir()) {
-                    if (hasItemInHotbar(Items.OBSIDIAN)) {
+                    if (InventoryUtil.hasItem(Items.OBSIDIAN)) {
                         InventoryUtil.swapToSlot(Items.OBSIDIAN);
                         ((MinecraftClientAccessor) mc).invokeDoItemUse();
                         hasPlacedObsidian = true;
@@ -177,14 +167,6 @@ public final class KeyCrystal extends Module {
                 }
             }
         }
-    }
-
-    private boolean hasItemInHotbar(Item item) {
-        for (int i = 0; i < 9; i++) {
-            var stack = mc.player.getInventory().getStack(i);
-            if (!stack.isEmpty() && stack.getItem() == item) return true;
-        }
-        return false;
     }
 
     private boolean isValidPosition(BlockPos pos) {
@@ -225,11 +207,10 @@ public final class KeyCrystal extends Module {
         return false;
     }
 
-
     @Override
     public void onDisable() {
-        super.onDisable();
         stopCrystalPvP();
+        super.onDisable();
     }
 
     @Override

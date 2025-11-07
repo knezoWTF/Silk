@@ -8,10 +8,11 @@ import cc.silk.module.setting.KeybindSetting;
 import cc.silk.module.setting.NumberSetting;
 import cc.silk.utils.keybinding.KeyUtils;
 import cc.silk.utils.math.TimerUtil;
+import cc.silk.utils.mc.PlayerUtil;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
-import net.minecraft.item.SwordItem;
+import net.minecraft.network.listener.PacketListener;
 import org.lwjgl.glfw.GLFW;
 
 public final class SwordHotSwap extends Module {
@@ -42,8 +43,8 @@ public final class SwordHotSwap extends Module {
         }
 
         if (!currentKeyState && keyPressed && switchBack.getValue() && originalSlot != -1) {
-            if (mc.player.getInventory().selectedSlot == findShieldInHotbar()) {
-                mc.player.getInventory().selectedSlot = originalSlot;
+            if (mc.player.getInventory().getSelectedSlot() == findShieldInHotbar()) {
+                mc.player.getInventory().setSelectedSlot(originalSlot);
             }
             originalSlot = -1;
             isSwapping = false;
@@ -58,13 +59,12 @@ public final class SwordHotSwap extends Module {
     }
 
     private void startSwap() {
-        ItemStack mainHand = mc.player.getMainHandStack();
-        if (!isSword(mainHand)) return;
+        if (!PlayerUtil.isHoldingSword()) return;
 
         int shieldSlot = findShieldInHotbar();
         if (shieldSlot == -1) return;
 
-        originalSlot = mc.player.getInventory().selectedSlot;
+        originalSlot = mc.player.getInventory().getSelectedSlot();
         isSwapping = true;
         swapTimer.reset();
     }
@@ -72,7 +72,7 @@ public final class SwordHotSwap extends Module {
     private void performSwap() {
         int shieldSlot = findShieldInHotbar();
         if (shieldSlot != -1) {
-            mc.player.getInventory().selectedSlot = shieldSlot;
+            mc.player.getInventory().setSelectedSlot(shieldSlot);
         }
     }
 
@@ -86,10 +86,6 @@ public final class SwordHotSwap extends Module {
         return -1;
     }
 
-    private boolean isSword(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        return stack.getItem() instanceof SwordItem;
-    }
 
     @Override
     public int getKey() {

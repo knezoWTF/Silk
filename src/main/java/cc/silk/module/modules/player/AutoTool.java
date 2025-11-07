@@ -35,7 +35,7 @@ public final class AutoTool extends Module {
 
         if (!mc.options.attackKey.isPressed()) {
             if (returnToPrevious.getValue() && previousSlot != -1) {
-                mc.player.getInventory().selectedSlot = previousSlot;
+                mc.player.getInventory().setSelectedSlot(previousSlot);
                 previousSlot = -1;
             }
             return;
@@ -54,7 +54,7 @@ public final class AutoTool extends Module {
         if (state.getHardness(mc.world, hit.getBlockPos()) < 0) return;
 
         int bestSlot = findBestTool(state);
-        if (bestSlot != -1 && bestSlot != mc.player.getInventory().selectedSlot) {
+        if (bestSlot != -1 && bestSlot != mc.player.getInventory().getSelectedSlot()) {
             switchTool(bestSlot);
         }
     }
@@ -63,9 +63,9 @@ public final class AutoTool extends Module {
         if (!timer.hasElapsedTime(delay.getValueInt())) return;
 
         if (previousSlot == -1) {
-            previousSlot = mc.player.getInventory().selectedSlot;
+            previousSlot = mc.player.getInventory().getSelectedSlot();
         }
-        mc.player.getInventory().selectedSlot = slot;
+        mc.player.getInventory().setSelectedSlot(slot);
         timer.reset();
     }
 
@@ -125,7 +125,7 @@ public final class AutoTool extends Module {
     @Override
     public void onDisable() {
         if (returnToPrevious.getValue() && previousSlot != -1) {
-            mc.player.getInventory().selectedSlot = previousSlot;
+            mc.player.getInventory().setSelectedSlot(previousSlot);
         }
         previousSlot = -1;
         super.onDisable();

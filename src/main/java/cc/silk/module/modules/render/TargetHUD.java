@@ -40,7 +40,7 @@ public final class TargetHUD extends Module {
     private final NumberSetting particleCount = new NumberSetting("Particle Count", 5, 30, 15, 1);
 
     private final DraggableComponent draggable;
-    private final Deque<HUDParticle> hudParticles = new ArrayDeque<>();
+   // private final Deque<HUDParticle> hudParticles = new ArrayDeque<>();
 
     private float animatedHealthPercent = 1.0f;
     private float lastHealthPercent = 1.0f;
@@ -50,6 +50,7 @@ public final class TargetHUD extends Module {
         this.draggable = new DraggableComponent(20, 100, BOX_WIDTH, BOX_HEIGHT);
         addSettings(transparency, particles, particleCount);
     }
+    /*
 
     @EventHandler
     private void onRender2D(Render2DEvent event) {
@@ -304,5 +305,5 @@ public final class TargetHUD extends Module {
         }
         return textures.texture();
     }
-
+*/
 }

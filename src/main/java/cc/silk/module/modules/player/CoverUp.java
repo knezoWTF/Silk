@@ -39,7 +39,7 @@ public class CoverUp extends Module {
             return;
         }
 
-        savedSlot = mc.player.getInventory().selectedSlot;
+        savedSlot = mc.player.getInventory().getSelectedSlot();
         savedYaw = mc.player.getYaw();
         savedPitch = mc.player.getPitch();
 
@@ -55,7 +55,7 @@ public class CoverUp extends Module {
     @Override
     public void onDisable() {
         if (!isNull() && savedSlot != -1) {
-            mc.player.getInventory().selectedSlot = savedSlot;
+            mc.player.getInventory().setSelectedSlot(savedSlot);
             mc.player.setYaw(savedYaw);
             mc.player.setPitch(savedPitch);
         }
@@ -96,7 +96,7 @@ public class CoverUp extends Module {
             return;
         }
 
-        mc.player.getInventory().selectedSlot = cobwebSlot;
+        mc.player.getInventory().setSelectedSlot(cobwebSlot);
         ((MinecraftClientAccessor) mc).invokeDoItemUse();
     }
 

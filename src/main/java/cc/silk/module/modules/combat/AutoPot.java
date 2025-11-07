@@ -19,6 +19,7 @@ import net.minecraft.util.math.MathHelper;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 public final class AutoPot extends Module {
     private static final NumberSetting healthThreshold = new NumberSetting("Health Threshold", 1, 20, 10, 0.5);
@@ -61,12 +62,12 @@ public final class AutoPot extends Module {
 
         if (shouldThrowPotion()) {
             if (!canThrowPotion()) return;
-            
+
             findAvailablePotions();
             if (availablePotionSlots.isEmpty()) return;
 
             if (savedHotbarSlot == -1) {
-                savedHotbarSlot = mc.player.getInventory().selectedSlot;
+                savedHotbarSlot = mc.player.getInventory().getSelectedSlot();
                 savedPitch = mc.player.getPitch();
             }
 
@@ -87,7 +88,7 @@ public final class AutoPot extends Module {
             if (targetPitch == 89.9f) {
                 startThrowSequence();
             } else {
-                mc.player.getInventory().selectedSlot = savedHotbarSlot;
+                mc.player.getInventory().setSelectedSlot(savedHotbarSlot);
                 resetState();
             }
         } else {
@@ -100,7 +101,7 @@ public final class AutoPot extends Module {
                 if (targetPitch == 89.9f) {
                     startThrowSequence();
                 } else {
-                    mc.player.getInventory().selectedSlot = savedHotbarSlot;
+                    mc.player.getInventory().setSelectedSlot(savedHotbarSlot);
                     resetState();
                 }
             } else {
@@ -119,7 +120,7 @@ public final class AutoPot extends Module {
     }
 
     private void executeThrow() {
-        mc.player.getInventory().selectedSlot = availablePotionSlots.get(0);
+        mc.player.getInventory().setSelectedSlot(availablePotionSlots.get(0));
         ((MinecraftClientAccessor) mc).invokeDoItemUse();
         isWaitingToThrow = false;
         startRotation(savedPitch);
@@ -144,7 +145,7 @@ public final class AutoPot extends Module {
 
     private boolean isHealthPotion(ItemStack stack) {
         if (stack.getItem() != Items.SPLASH_POTION) return false;
-        
+
         PotionContentsComponent potionContents = stack.get(DataComponentTypes.POTION_CONTENTS);
         if (potionContents == null) return false;
 
@@ -169,7 +170,7 @@ public final class AutoPot extends Module {
     @Override
     public void onDisable() {
         if (savedHotbarSlot != -1) {
-            mc.player.getInventory().selectedSlot = savedHotbarSlot;
+            mc.player.getInventory().setSelectedSlot(savedHotbarSlot);
             mc.player.setPitch(savedPitch);
         }
         resetState();
@@ -177,22 +178,22 @@ public final class AutoPot extends Module {
     }
 
     private boolean shouldThrowPotion() {
-        return mc.player.getHealth() <= healthThreshold.getValueFloat() && 
-               throwTimer.hasElapsedTime(throwCooldown.getValueInt());
+        return mc.player.getHealth() <= healthThreshold.getValueFloat() &&
+                throwTimer.hasElapsedTime(throwCooldown.getValueInt());
     }
-    
+
     private boolean canThrowPotion() {
         if (minPlayerDistance.getValueFloat() > 0 && isPlayerTooClose()) return false;
         if (requireOnGround.getValue() && !mc.player.isOnGround()) return false;
         return true;
     }
-    
+
     private boolean isPlayerTooClose() {
         if (mc.world == null) return false;
-        
+
         double minDistance = minPlayerDistance.getValueFloat();
         return mc.world.getPlayers().stream()
-                .anyMatch(player -> player != mc.player && 
+                .anyMatch(player -> player != mc.player &&
                         mc.player.distanceTo(player) < minDistance);
     }
 

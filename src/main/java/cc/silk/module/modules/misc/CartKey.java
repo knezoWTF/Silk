@@ -45,7 +45,7 @@ public final class CartKey extends Module {
         long now = System.currentTimeMillis();
 
         if (keyDown && !pressed && state == State.IDLE && canPlace()) {
-            originalSlot = mc.player.getInventory().selectedSlot;
+            originalSlot = mc.player.getInventory().getSelectedSlot();
             state = State.RAIL;
             lastAction = now;
         }
@@ -102,14 +102,14 @@ public final class CartKey extends Module {
     }
 
     private void switchSlot() {
-        if (originalSlot != -1) mc.player.getInventory().selectedSlot = originalSlot;
+        if (originalSlot != -1) mc.player.getInventory().setSelectedSlot(originalSlot);
         reset();
     }
 
     private void activateBow() {
         int bowSlot = findBow();
         if (bowSlot != -1) {
-            mc.player.getInventory().selectedSlot = bowSlot;
+            mc.player.getInventory().setSelectedSlot(bowSlot);
             state = State.BOW_CHARGE;
             charging = true;
         } else reset();
@@ -125,7 +125,7 @@ public final class CartKey extends Module {
                     Thread.sleep(100);
                 } catch (InterruptedException ignored) {
                 }
-                if (mc.player != null) mc.player.getInventory().selectedSlot = slotToRestore;
+                if (mc.player != null) mc.player.getInventory().setSelectedSlot(slotToRestore);
             }).start();
         } else {
             reset();
@@ -141,12 +141,12 @@ public final class CartKey extends Module {
         if (slot == -1) return false;
 
         if (silent.getValue()) {
-            int current = mc.player.getInventory().selectedSlot;
-            mc.player.getInventory().selectedSlot = slot;
+            int current = mc.player.getInventory().getSelectedSlot();
+            mc.player.getInventory().setSelectedSlot(slot);
             ((MinecraftClientAccessor) mc).invokeDoItemUse();
-            mc.player.getInventory().selectedSlot = current;
+            mc.player.getInventory().setSelectedSlot(current);
         } else {
-            mc.player.getInventory().selectedSlot = slot;
+            mc.player.getInventory().setSelectedSlot(slot);
             ((MinecraftClientAccessor) mc).invokeDoItemUse();
         }
         return true;

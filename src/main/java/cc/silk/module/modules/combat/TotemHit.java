@@ -5,10 +5,10 @@ import cc.silk.mixin.MinecraftClientAccessor;
 import cc.silk.module.Category;
 import cc.silk.module.Module;
 import cc.silk.module.setting.NumberSetting;
+import cc.silk.utils.mc.InventoryUtil;
 import meteordevelopment.orbit.EventHandler;
 import net.minecraft.entity.Entity;
 import net.minecraft.item.Items;
-import net.minecraft.item.SwordItem;
 import net.minecraft.util.hit.EntityHitResult;
 import net.minecraft.util.hit.HitResult;
 
@@ -32,7 +32,7 @@ public class TotemHit extends Module {
 
         if (shouldSwitchBack && System.currentTimeMillis() - switchTime >= switchDelay.getValue()) {
             if (originalSlot != -1) {
-                mc.player.getInventory().selectedSlot = originalSlot;
+                mc.player.getInventory().setSelectedSlot(originalSlot);
                 originalSlot = -1;
             }
             shouldSwitchBack = false;
@@ -44,14 +44,13 @@ public class TotemHit extends Module {
             if (hitResult != null && hitResult.getType() == HitResult.Type.ENTITY) {
                 Entity target = ((EntityHitResult) hitResult).getEntity();
                 if (target != null) {
-                    int swordSlot = findSwordSlot();
-                    if (swordSlot != -1) {
-                        originalSlot = mc.player.getInventory().selectedSlot;
-                        mc.player.getInventory().selectedSlot = swordSlot;
+
+                        originalSlot = mc.player.getInventory().getSelectedSlot();
+                        InventoryUtil.swapToSword();
                         ((MinecraftClientAccessor) mc).invokeDoAttack();
                         switchTime = System.currentTimeMillis();
                         shouldSwitchBack = true;
-                    }
+
                 }
             }
         }
@@ -59,19 +58,12 @@ public class TotemHit extends Module {
         attackPressedLastTick = attackPressed;
     }
 
-    private int findSwordSlot() {
-        for (int i = 0; i < 9; i++) {
-            if (mc.player.getInventory().getStack(i).getItem() instanceof SwordItem) {
-                return i;
-            }
-        }
-        return -1;
-    }
+
 
     @Override
     public void onDisable() {
         if (originalSlot != -1) {
-            mc.player.getInventory().selectedSlot = originalSlot;
+            mc.player.getInventory().setSelectedSlot(originalSlot);
             originalSlot = -1;
         }
         shouldSwitchBack = false;

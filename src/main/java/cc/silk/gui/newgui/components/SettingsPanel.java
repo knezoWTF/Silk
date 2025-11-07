@@ -714,6 +714,6 @@ public class SettingsPanel {
             return;
         }
         
-        GuiGlowHelper.drawGuiGlow(context, currentX, y, width, height, CORNER_RADIUS);
+      //  GuiGlowHelper.drawGuiGlow(context, currentX, y, width, height, CORNER_RADIUS);
     }
 }

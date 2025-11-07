@@ -5,7 +5,6 @@ import cc.silk.module.events.MouseModuleHandler;
 import cc.silk.profiles.ProfileManager;
 import cc.silk.utils.jvm.ModMenuHider;
 import cc.silk.utils.notification.NotificationManager;
-import cc.silk.utils.render.font.FontManager;
 import io.github.racoondog.norbit.EventBus;
 import lombok.Getter;
 import meteordevelopment.orbit.IEventBus;
@@ -24,7 +23,6 @@ public final class SilkClient implements ClientModInitializer {
     public static MinecraftClient mc;
     public final IEventBus SilkEventBus;
     public final ModuleManager moduleManager;
-    public final FontManager fontManager;
     public final ProfileManager profileManager;
     public final MouseModuleHandler mouseModuleHandler;
     public final NotificationManager notificationManager;
@@ -37,7 +35,6 @@ public final class SilkClient implements ClientModInitializer {
         SilkEventBus.registerLambdaFactory("cc.silk", (lookupInMethod, klass) -> (MethodHandles.Lookup) lookupInMethod.invoke(null, klass, MethodHandles.lookup()));
 
         this.moduleManager = new ModuleManager();
-        this.fontManager = new FontManager();
         this.profileManager = new ProfileManager();
         this.mouseModuleHandler = new MouseModuleHandler();
         this.notificationManager = NotificationManager.getInstance();
